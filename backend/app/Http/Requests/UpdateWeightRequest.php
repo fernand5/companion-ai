@@ -16,6 +16,7 @@ class UpdateWeightRequest extends FormRequest
         return [
             'weight_kg' => ['required', 'numeric', 'min:20', 'max:400'],
             'logged_date' => ['nullable', 'date'],
+            'client_request_id' => ['nullable', 'uuid'],
         ];
     }
 }

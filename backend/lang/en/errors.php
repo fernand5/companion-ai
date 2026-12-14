@@ -63,5 +63,7 @@ return [
         'date_in_future' => 'logged_date cannot be in the future: this records something that already happened. Upcoming sessions belong in the schedule or the plan.',
         'date_outside_range' => 'Date :date is outside the days that can be planned (:start to :end).',
         'date_outside_week' => 'Date :date is outside the current week (:start to :end).',
+        'invalid_steps' => 'Steps must be a whole number from 0 to 200,000.',
+        'entry_already_removed' => 'That entry was already saved and has since been removed.',
     ],
 ];

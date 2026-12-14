@@ -53,5 +53,7 @@ return [
         'date_in_future' => 'La fecha de registro no puede estar en el futuro: esto registra algo que ya ocurrió. Las sesiones próximas van en el horario o en el plan.',
         'date_outside_range' => 'La fecha :date está fuera de los días que se pueden planificar (:start a :end).',
         'date_outside_week' => 'La fecha :date está fuera de la semana actual (:start a :end).',
+        'invalid_steps' => 'Los pasos deben ser un número entero de 0 a 200.000.',
+        'entry_already_removed' => 'Ese registro ya se había guardado y después se eliminó.',
     ],
 ];

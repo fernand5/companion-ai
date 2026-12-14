@@ -36,6 +36,7 @@ class WorkoutService
     {
         $validated = Validator::make($data, [
             'logged_date' => ['nullable', 'date', 'before_or_equal:'.$user->localToday()],
+            'client_request_id' => 'nullable|uuid',
             'duration_minutes' => 'nullable|integer|min:0|max:600',
             'notes' => 'nullable|string|max:2000',
             'exercises' => 'nullable|array',
@@ -54,8 +55,9 @@ class WorkoutService
             'logged_date.before_or_equal' => 'logged_date cannot be in the future: this records something that already happened. Upcoming sessions belong in the schedule or the plan.',
         ])->validate();
 
-        return DB::transaction(function () use ($user, $validated) {
+        $session = RequestReplay::once($user, WorkoutSession::class, $validated['client_request_id'] ?? null, fn () => DB::transaction(function () use ($user, $validated) {
             $session = $user->workoutSessions()->create([
+                'client_request_id' => $validated['client_request_id'] ?? null,
                 'logged_date' => $validated['logged_date'] ?? $user->localToday(),
                 'duration_minutes' => $validated['duration_minutes'] ?? null,
                 'notes' => $validated['notes'] ?? null,
@@ -69,8 +71,10 @@ class WorkoutService
 
             $this->ensureMirrorLog($user, $session, count($exercises));
 
-            return $session->load('exercises.performedSets');
-        });
+            return $session;
+        }));
+
+        return $session->load('exercises.performedSets');
     }
 
     /**

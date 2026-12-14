@@ -216,6 +216,7 @@ return [
         'start_time' => 'hora de inicio',
         'expected_duration_minutes' => 'duración esperada (minutos)',
 
+        'client_request_id' => 'identificador de la solicitud',
         'planned_date' => 'fecha planificada',
         'title' => 'título',
         'source' => 'origen',

@@ -15,6 +15,7 @@ class StoreWorkoutSessionRequest extends FormRequest
     {
         return [
             'logged_date' => ['nullable', 'date'],
+            'client_request_id' => ['nullable', 'uuid'],
             'duration_minutes' => ['nullable', 'integer', 'min:0', 'max:600'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'exercises' => ['nullable', 'array'],

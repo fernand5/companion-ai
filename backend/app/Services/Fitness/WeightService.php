@@ -59,12 +59,14 @@ class WeightService
         $validated = Validator::make($data, [
             'weight_kg' => 'required|numeric|min:20|max:400',
             'logged_date' => ['nullable', 'date', 'before_or_equal:'.$user->localToday()],
+            'client_request_id' => 'nullable|uuid',
         ], [
             'logged_date.before_or_equal' => 'logged_date cannot be in the future: this records something that already happened. Upcoming sessions belong in the schedule or the plan.',
         ])->validate();
 
-        return DB::transaction(function () use ($user, $validated) {
+        return RequestReplay::once($user, ActivityLog::class, $validated['client_request_id'] ?? null, fn () => DB::transaction(function () use ($user, $validated) {
             $log = $user->activityLogs()->create([
+                'client_request_id' => $validated['client_request_id'] ?? null,
                 'type' => ActivityLog::TYPE_WEIGHT,
                 'logged_date' => $validated['logged_date'] ?? $user->localToday(),
                 'metadata' => ['weight_kg' => $validated['weight_kg']],
@@ -77,6 +79,6 @@ class WeightService
             }
 
             return $log;
-        });
+        }));
     }
 }
