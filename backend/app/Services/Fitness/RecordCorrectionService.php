@@ -23,6 +23,7 @@ class RecordCorrectionService
     public function __construct(
         private readonly WorkoutPlanService $plans,
         private readonly WorkoutService $workouts,
+        private readonly WeightService $weights,
     ) {}
 
     /** Removing a History entry. An entry that stands for a workout takes the whole workout with it. Repeatable. */
@@ -42,7 +43,14 @@ class RecordCorrectionService
                 return;
             }
 
+            $current = $log->type === ActivityLog::TYPE_WEIGHT ? $this->weights->currentEntry($user) : null;
+
             $log->forceFill(['voided_at' => now()])->save();
+
+            if ($current !== null) {
+                $this->weights->syncProfile($user, $current);
+            }
+
             $this->forgetSummaryFor($user, $log->logged_date->toDateString());
         });
     }
@@ -123,8 +131,14 @@ class RecordCorrectionService
         return DB::transaction(function () use ($user, $log, $data) {
             $this->assertOwner($user, $log->user_id);
             $before = $log->logged_date->toDateString();
+            $current = $log->type === ActivityLog::TYPE_WEIGHT ? $this->weights->currentEntry($user) : null;
 
             $log->update($data);
+
+            // Historical workout loads are never touched by a change of body weight.
+            if ($current !== null) {
+                $this->weights->syncProfile($user, $current);
+            }
 
             if ($log->workout_session_id !== null && ($session = WorkoutSession::find($log->workout_session_id))) {
                 $session->update(array_intersect_key($data, array_flip(['logged_date', 'duration_minutes', 'notes'])));

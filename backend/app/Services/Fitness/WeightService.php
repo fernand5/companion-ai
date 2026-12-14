@@ -22,6 +22,38 @@ class WeightService
             ->get();
     }
 
+    /**
+     * The measurement that is current: the latest date among entries that are not voided; for two on one date, the
+     * one recorded last. The profile's weight is a copy of it.
+     */
+    public function currentEntry(User $user): ?ActivityLog
+    {
+        return $user->activityLogs()
+            ->where('type', ActivityLog::TYPE_WEIGHT)
+            ->orderByDesc('logged_date')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * After an entry was corrected or voided, brings the profile's copy up to date. `$before` is what was current
+     * until then. A profile that no longer matches it was set by the user some other way and is left alone. When no
+     * entry remains, the copy is cleared: there is nothing to put in its place, and a number is never made up.
+     */
+    public function syncProfile(User $user, ?ActivityLog $before): void
+    {
+        $profile = $user->fitnessProfile()->first();
+        $previous = $before?->metadata['weight_kg'] ?? null;
+
+        if ($profile === null || $previous === null || $profile->weight_kg === null
+            || abs((float) $profile->weight_kg - (float) $previous) >= 0.05) {
+            return;
+        }
+
+        $profile->update(['weight_kg' => $this->currentEntry($user)?->metadata['weight_kg'] ?? null]);
+    }
+
     public function update(User $user, array $data): ActivityLog
     {
         $validated = Validator::make($data, [
@@ -38,11 +70,7 @@ class WeightService
                 'metadata' => ['weight_kg' => $validated['weight_kg']],
             ]);
 
-            $latest = $user->activityLogs()
-                ->where('type', ActivityLog::TYPE_WEIGHT)
-                ->orderByDesc('logged_date')
-                ->orderByDesc('created_at')
-                ->first();
+            $latest = $this->currentEntry($user);
 
             if ($latest && $latest->id === $log->id) {
                 $user->fitnessProfile()?->update(['weight_kg' => $validated['weight_kg']]);
