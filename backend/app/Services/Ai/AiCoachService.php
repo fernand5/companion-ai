@@ -1023,7 +1023,7 @@ class AiCoachService
     {
         $parts = [];
 
-        foreach ([$user->activityLogs(), $user->workoutPlans(), $user->recoveryCheckins(), $user->trainingSchedules(), $user->fitnessProfile()] as $relation) {
+        foreach ([$user->activityLogs(), $user->workoutSessions(), $user->workoutPlans(), $user->recoveryCheckins(), $user->trainingSchedules(), $user->fitnessProfile()] as $relation) {
             $row = $relation->toBase()->selectRaw('count(*) as c, max(updated_at) as m')->first();
             $parts[] = ($row->c ?? 0).'|'.($row->m ?? '');
         }

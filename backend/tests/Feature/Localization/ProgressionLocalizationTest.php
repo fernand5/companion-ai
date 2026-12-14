@@ -75,6 +75,9 @@ class ProgressionLocalizationTest extends PerformanceEvalCase
 
     public function test_the_two_languages_describe_the_same_recommendations_and_differ_only_in_words(): void
     {
+        // Both reads carry the time they were made; a second boundary between them is not a difference in language.
+        $this->freezeTime();
+
         $en = $this->read('en');
         $es = $this->read('es');
 
