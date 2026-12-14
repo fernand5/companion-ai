@@ -25,7 +25,8 @@ class UpdateActivityLogRequest extends FormRequest
             ],
             'intensity' => ['nullable', 'string', 'in:low,moderate,high'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'metadata' => ['nullable', 'array'],
+            // For a workout entry the metadata is derived from the session and cannot be edited.
+            'metadata' => [Rule::prohibitedIf(fn () => $this->route('activity')?->workout_session_id !== null), 'nullable', 'array'],
         ];
     }
 }

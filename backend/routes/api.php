@@ -40,10 +40,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/activity', [ActivityController::class, 'store']);
     Route::get('/activity/{activity}', [ActivityController::class, 'show']);
     Route::put('/activity/{activity}', [ActivityController::class, 'update']);
-    Route::delete('/activity/{activity}', [ActivityController::class, 'destroy']);
+    Route::delete('/activity/{activity}', [ActivityController::class, 'destroy'])->whereNumber('activity');
 
     Route::get('/workouts', [WorkoutController::class, 'index']);
     Route::post('/workouts', [WorkoutController::class, 'store']);
+    // Removing a workout voids it (kept, ignored everywhere). The review list holds workouts that still count
+    // but lost their History entry to the old delete; only the owner decides what happens to them.
+    Route::get('/workouts/unlisted', [WorkoutController::class, 'unlisted']);
+    Route::post('/workouts/{session}/listing', [WorkoutController::class, 'listAgain'])->whereNumber('session');
+    Route::delete('/workouts/{session}', [WorkoutController::class, 'destroy'])->whereNumber('session');
 
     Route::get('/weight', [WeightController::class, 'index']);
     Route::post('/weight', [WeightController::class, 'store']);

@@ -4,13 +4,18 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreWorkoutSessionRequest;
+use App\Http\Resources\ActivityLogResource;
 use App\Http\Resources\WorkoutSessionResource;
+use App\Services\Fitness\RecordCorrectionService;
 use App\Services\Fitness\WorkoutService;
 use Illuminate\Http\Request;
 
 class WorkoutController extends Controller
 {
-    public function __construct(private readonly WorkoutService $workoutService) {}
+    public function __construct(
+        private readonly WorkoutService $workoutService,
+        private readonly RecordCorrectionService $corrections,
+    ) {}
 
     public function index(Request $request)
     {
@@ -24,5 +29,23 @@ class WorkoutController extends Controller
         $session = $this->workoutService->log($request->user(), $request->validated());
 
         return new WorkoutSessionResource($session);
+    }
+
+    /** Workouts that still count but are missing from History, for the owner to review. */
+    public function unlisted(Request $request)
+    {
+        return WorkoutSessionResource::collection($this->corrections->unlisted($request->user()));
+    }
+
+    public function listAgain(Request $request, int $session)
+    {
+        return new ActivityLogResource($this->corrections->listAgain($request->user(), $session));
+    }
+
+    public function destroy(Request $request, int $session)
+    {
+        $this->corrections->voidSession($request->user(), $session);
+
+        return response()->json(null, 204);
     }
 }

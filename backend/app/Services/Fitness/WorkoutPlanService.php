@@ -417,6 +417,50 @@ class WorkoutPlanService
     }
 
     /**
+     * A workout behind this day was voided. An exercise that another valid workout still records keeps its
+     * state. When the day has no valid completion left, its done and partly done exercises go back to pending
+     * and the day is planned again; a deliberate skip stays a skip.
+     *
+     * @param  array<int, int>  $performedInVoided  plan exercise ids the voided workout recorded
+     */
+    public function reopenAfterVoid(User $user, WorkoutPlan $plan, array $performedInVoided): void
+    {
+        $exercises = $plan->exercises()->get();
+        $remaining = WorkoutExercise::whereIn('workout_plan_exercise_id', $exercises->pluck('id'))->get()->keyBy('workout_plan_exercise_id');
+        $done = [WorkoutPlanExercise::STATUS_COMPLETED, WorkoutPlanExercise::STATUS_PARTIAL];
+
+        foreach ($exercises as $exercise) {
+            $voidedOnly = ! $remaining->has($exercise->id)
+                && (in_array($exercise->id, $performedInVoided, true) || ($remaining->isEmpty() && in_array($exercise->status, $done, true)));
+
+            if ($voidedOnly && $exercise->status !== WorkoutPlanExercise::STATUS_SKIPPED) {
+                $exercise->update([
+                    'status' => WorkoutPlanExercise::STATUS_PENDING,
+                    'completed_at' => null,
+                    'actual_sets' => null,
+                    'actual_reps' => null,
+                    'actual_weight_kg' => null,
+                    'actual_duration_seconds' => null,
+                ]);
+            }
+        }
+
+        $plan->update(['workout_session_id' => $remaining->first()?->workout_session_id]);
+        $plan = $plan->fresh('exercises');
+
+        if ($plan->workout_session_id !== null) {
+            $this->recomputeStatus($user, $plan);
+
+            return;
+        }
+
+        $allSkipped = $plan->exercises->isNotEmpty()
+            && $plan->exercises->every(fn (WorkoutPlanExercise $e) => $e->status === WorkoutPlanExercise::STATUS_SKIPPED);
+
+        $plan->update(['status' => $allSkipped ? WorkoutPlan::STATUS_SKIPPED : WorkoutPlan::STATUS_PLANNED]);
+    }
+
+    /**
      * Derive the plan's overall status from its exercises' statuses and keep the
      * mirrored activity log in step with it (see ExercisePerformanceService).
      * Plans with no exercises (e.g. a sport-type plan) are left untouched; their

@@ -5,6 +5,7 @@ namespace Tests\Feature\Fitness;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ActivityTest extends TestCase
@@ -73,7 +74,10 @@ class ActivityTest extends TestCase
         $this->actingAs($user, 'sanctum')->deleteJson("/api/activity/{$log->id}")
             ->assertNoContent();
 
-        $this->assertDatabaseMissing('activity_logs', ['id' => $log->id]);
+        // Removing voids (D-17): the row is kept for audit and is returned to nobody.
+        $this->assertDatabaseHas('activity_logs', ['id' => $log->id]);
+        $this->assertNotNull(DB::table('activity_logs')->where('id', $log->id)->value('voided_at'));
+        $this->actingAs($user, 'sanctum')->getJson('/api/activity')->assertOk()->assertExactJson([]);
     }
 
     public function test_user_cannot_access_another_users_activity_log(): void
