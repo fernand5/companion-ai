@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useRequestId } from '@/composables/useRequestId'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useActivityStore } from '@/stores/activity'
 import { errorRef } from '@/utils/errors'
@@ -32,6 +33,7 @@ function removeExercise(index: number) {
 }
 
 const saving = ref(false)
+const request = useRequestId()
 const failure = errorRef()
 const saveError = failure.message
 
@@ -43,13 +45,15 @@ async function submit() {
   failure.clear()
 
   try {
-    await activityStore.logWorkout({
+    const payload = {
       duration_minutes: form.duration_minutes,
       notes: form.notes || undefined,
       exercises: form.exercises
         .filter((e) => e.exercise_name.trim() !== '')
         .map((e) => ({ ...e })),
-    })
+    }
+    await activityStore.logWorkout({ ...payload, client_request_id: request.idFor(payload) })
+    request.settle()
 
     form.notes = ''
     form.exercises = [{ exercise_name: '', sets: undefined, reps: undefined, weight_kg: undefined }]

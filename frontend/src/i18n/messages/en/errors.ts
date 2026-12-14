@@ -12,6 +12,7 @@ export const errors = {
   adherenceLoad: "Couldn't load your adherence data.",
   weeklySummaryLoad: "Couldn't load your weekly summary.",
   activitySave: "Couldn't save that. What you typed is still here, so please try again.",
+  activityChange: "Couldn't make that change. Please try again.",
   activityLoad: "Couldn't load your activity history.",
   todayPlanLoad: "Couldn't load today's plan.",
   exerciseUpdate: "Couldn't update that exercise — please try again.",

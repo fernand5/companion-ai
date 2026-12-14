@@ -8,6 +8,7 @@ export const a11y = {
   scheduleIntensity: 'Intensity',
   resetPending: 'Reset to pending',
   deleteActivityLog: 'Delete activity log',
+  editWeight: 'Correct this weight',
   removeExercise: 'Remove exercise',
   setReps: 'Set {n} reps',
   setWeight: 'Set {n} weight in kilograms',

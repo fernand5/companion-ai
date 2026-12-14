@@ -9,6 +9,7 @@ export const a11y: A11y = {
   scheduleIntensity: 'Intensidad',
   resetPending: 'Restablecer a pendiente',
   deleteActivityLog: 'Eliminar el registro de actividad',
+  editWeight: 'Corregir este peso',
   removeExercise: 'Quitar ejercicio',
   setReps: 'Repeticiones de la serie {n}',
   setWeight: 'Peso de la serie {n} en kilogramos',

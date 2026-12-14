@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { ICON_SIZE, icons } from '@/constants/icons'
+import { useRequestId } from '@/composables/useRequestId'
 import * as weightService from '@/services/weight'
 import { errorRef } from '@/utils/errors'
 
@@ -12,6 +13,7 @@ const emit = defineEmits<{ logged: [] }>()
 
 const weight = ref<number | null>(null)
 const submitting = ref(false)
+const request = useRequestId()
 const failure = errorRef()
 const saveError = failure.message
 
@@ -22,7 +24,9 @@ async function submit() {
   failure.clear()
 
   try {
-    await weightService.logWeight({ weight_kg: weight.value })
+    const payload = { weight_kg: weight.value }
+    await weightService.logWeight({ ...payload, client_request_id: request.idFor(payload) })
+    request.settle()
     weight.value = null
     emit('logged')
   } catch (e: unknown) {

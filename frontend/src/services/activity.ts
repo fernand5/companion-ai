@@ -10,6 +10,8 @@ export interface LogActivityPayload {
   intensity?: 'low' | 'moderate' | 'high'
   notes?: string
   metadata?: Record<string, unknown>
+  /** See useRequestId: the server stores a retried save once. */
+  client_request_id?: string
 }
 
 export function fetchActivity(params?: { start_date?: string; end_date?: string; type?: string }) {
@@ -18,6 +20,10 @@ export function fetchActivity(params?: { start_date?: string; end_date?: string;
 
 export function logActivity(payload: LogActivityPayload) {
   return api.post<ActivityLog>('/activity', payload).then((r) => r.data)
+}
+
+export function updateActivity(id: number, payload: { logged_date?: string; metadata?: Record<string, unknown> }) {
+  return api.put<ActivityLog>(`/activity/${id}`, payload).then((r) => r.data)
 }
 
 export function deleteActivity(id: number) {

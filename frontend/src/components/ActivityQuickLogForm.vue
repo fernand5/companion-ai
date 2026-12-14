@@ -7,6 +7,7 @@ import { DEFAULT_SPORT } from '@/constants/activity'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { formatDecimal } from '@/i18n/format'
 import { useActivityStore } from '@/stores/activity'
+import { useRequestId } from '@/composables/useRequestId'
 import { errorRef } from '@/utils/errors'
 import { activityLabel, formatPace } from '@/utils/format'
 
@@ -37,6 +38,7 @@ const sport = computed({
 })
 
 const saving = ref(false)
+const request = useRequestId()
 const failure = errorRef()
 const saveError = failure.message
 const submitting = computed(() => saving.value || activityStore.loading)
@@ -64,14 +66,16 @@ async function submit() {
   failure.clear()
 
   try {
-    await activityStore.log({
+    const payload = {
       type: form.type,
       duration_minutes: form.type === 'steps' ? undefined : form.duration_minutes,
       distance_km: form.type === 'treadmill' && form.distance_km ? form.distance_km : undefined,
       intensity: form.type === 'steps' ? undefined : form.intensity,
       notes: form.notes || undefined,
       metadata,
-    })
+    }
+    await activityStore.log({ ...payload, client_request_id: request.idFor(payload) })
+    request.settle()
 
     form.notes = ''
     form.distance_km = null
