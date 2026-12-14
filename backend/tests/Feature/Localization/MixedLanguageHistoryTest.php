@@ -209,6 +209,12 @@ class MixedLanguageHistoryTest extends PerformanceEvalCase
         return ['english account' => ['en', 'replaced'], 'spanish account' => ['es', 'reemplac']];
     }
 
+    /** The same accounts, for a test that has no wording to check. */
+    public static function accountLanguageCodes(): array
+    {
+        return ['english account' => ['en'], 'spanish account' => ['es']];
+    }
+
     #[DataProvider('accountLanguages')]
     public function test_a_confirmation_minted_before_the_localization_work_is_still_honoured_in_either_language(string $language, string $word): void
     {
@@ -220,7 +226,7 @@ class MixedLanguageHistoryTest extends PerformanceEvalCase
         $this->assertStringContainsString($word, mb_strtolower($answer->content), "{$language}: answered in the account's language.");
     }
 
-    #[DataProvider('accountLanguages')]
+    #[DataProvider('accountLanguageCodes')]
     public function test_an_old_proposal_that_was_altered_is_refused_in_either_language(string $language): void
     {
         $conversation = $this->oldQuestion($language);
