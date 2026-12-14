@@ -7,6 +7,7 @@ import { DEFAULT_SPORT } from '@/constants/activity'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { formatDecimal } from '@/i18n/format'
 import { useActivityStore } from '@/stores/activity'
+import { errorRef } from '@/utils/errors'
 import { activityLabel, formatPace } from '@/utils/format'
 
 const TYPE_ICON = {
@@ -35,7 +36,10 @@ const sport = computed({
   set: (value: string) => (typedSport.value = value),
 })
 
-const submitting = computed(() => activityStore.loading)
+const saving = ref(false)
+const failure = errorRef()
+const saveError = failure.message
+const submitting = computed(() => saving.value || activityStore.loading)
 
 /** Average speed and pace, previewed from what is typed (the server derives the stored values). */
 const cardioPreview = computed(() => {
@@ -48,22 +52,34 @@ const cardioPreview = computed(() => {
 })
 
 async function submit() {
+  // A second click while the first is on its way must not record it twice.
+  if (saving.value) return
+
   const metadata: Record<string, unknown> = {}
 
   if (form.type === 'steps') metadata.steps = form.steps
   if (form.type === 'sport') metadata.sport = typedSport.value ?? DEFAULT_SPORT
 
-  await activityStore.log({
-    type: form.type,
-    duration_minutes: form.type === 'steps' ? undefined : form.duration_minutes,
-    distance_km: form.type === 'treadmill' && form.distance_km ? form.distance_km : undefined,
-    intensity: form.type === 'steps' ? undefined : form.intensity,
-    notes: form.notes || undefined,
-    metadata,
-  })
+  saving.value = true
+  failure.clear()
 
-  form.notes = ''
-  form.distance_km = null
+  try {
+    await activityStore.log({
+      type: form.type,
+      duration_minutes: form.type === 'steps' ? undefined : form.duration_minutes,
+      distance_km: form.type === 'treadmill' && form.distance_km ? form.distance_km : undefined,
+      intensity: form.type === 'steps' ? undefined : form.intensity,
+      notes: form.notes || undefined,
+      metadata,
+    })
+
+    form.notes = ''
+    form.distance_km = null
+  } catch (e: unknown) {
+    failure.fail(e, 'activitySave')
+  } finally {
+    saving.value = false
+  }
 }
 </script>
 
@@ -174,5 +190,6 @@ async function submit() {
       <FontAwesomeIcon :icon="submitting ? icons.loading : icons.action.add" :class="ICON_SIZE.sm" :spin="submitting" />
       {{ t('activity.quickLog.submit') }}
     </button>
+    <p v-if="saveError" role="alert" class="text-sm text-red-600">{{ saveError }}</p>
   </form>
 </template>

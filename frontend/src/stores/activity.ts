@@ -33,6 +33,24 @@ export const useActivityStore = defineStore('activity', () => {
     }
   }
 
+  /**
+   * Reads both lists again without blanking the screen. A failure here is a failed READ: it is shown with a retry and
+   * never reported as a failed save, which would invite saving the same thing twice.
+   */
+  async function refresh() {
+    try {
+      const [logsResult, workoutsResult] = await Promise.all([
+        activityService.fetchActivity(),
+        workoutService.fetchWorkouts(),
+      ])
+      logs.value = logsResult
+      workouts.value = workoutsResult
+      failure.clear()
+    } catch (e: unknown) {
+      failure.fail(e, 'activityLoad')
+    }
+  }
+
   async function log(payload: LogActivityPayload) {
     const created = await activityService.logActivity(payload)
     logs.value.unshift(created)
@@ -41,6 +59,8 @@ export const useActivityStore = defineStore('activity', () => {
   async function logWorkout(payload: LogWorkoutPayload) {
     const created = await workoutService.logWorkout(payload)
     workouts.value.unshift(created)
+    // History lists activity entries, which the server creates for the session: read them back.
+    await refresh()
   }
 
   async function remove(id: number) {
@@ -48,5 +68,5 @@ export const useActivityStore = defineStore('activity', () => {
     logs.value = logs.value.filter((l) => l.id !== id)
   }
 
-  return { logs, workouts, loading, error, load, log, logWorkout, remove }
+  return { logs, workouts, loading, error, load, refresh, log, logWorkout, remove }
 })

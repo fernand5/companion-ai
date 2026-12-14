@@ -9,6 +9,7 @@ export const errors: Errors = {
   progressLoad: 'No pudimos cargar tu progreso.',
   adherenceLoad: 'No pudimos cargar tus datos de cumplimiento.',
   weeklySummaryLoad: 'No pudimos cargar tu resumen semanal.',
+  activitySave: 'No pudimos guardarlo. Lo que escribiste sigue aquí; inténtalo de nuevo.',
   activityLoad: 'No pudimos cargar tu historial de actividad.',
   todayPlanLoad: 'No pudimos cargar el plan de hoy.',
   exerciseUpdate: 'No pudimos actualizar ese ejercicio. Inténtalo de nuevo.',
