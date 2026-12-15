@@ -33,6 +33,7 @@ use App\Services\Ai\Notices\NoticeText;
 use App\Services\Ai\Notices\PlanClaims;
 use App\Services\Ai\Notices\ReplyText;
 use App\Services\Fitness\WeeklyPlanService;
+use App\Services\Tools\CoachOperation;
 use App\Support\AppLocale;
 use App\Support\ModelFacingLocale;
 use Carbon\CarbonImmutable;
@@ -81,7 +82,7 @@ class AiCoachService
         private readonly WeekPlanReference $weekReference,
     ) {}
 
-    public function respond(User $user, Conversation $conversation, string $userMessage): Message
+    public function respond(User $user, Conversation $conversation, string $userMessage, ?string $clientRequestId = null): Message
     {
         // The tool-calling loop can make several sequential Gemini calls (each
         // individually capped at 20s in GeminiProvider), which can cumulatively
@@ -97,6 +98,9 @@ class AiCoachService
             'role' => Message::ROLE_USER,
             'content' => $userMessage,
         ]);
+
+        $operation = app(CoachOperation::class);
+        $operation->begin($user, $conversation, $clientRequestId ?? "message:{$userMessageRecord->id}");
 
         try {
             return $this->generateReply($user, $conversation, $userMessage);
@@ -117,6 +121,8 @@ class AiCoachService
             $userMessageRecord->delete();
 
             throw $e;
+        } finally {
+            $operation->end();
         }
     }
 

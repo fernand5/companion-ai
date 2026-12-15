@@ -63,6 +63,7 @@ class ConversationController extends Controller
                 $request->user(),
                 $conversation,
                 $request->string('content')->toString(),
+                $request->validated('client_request_id'),
             );
         } catch (AiProviderException $e) {
             return ApiMessages::providerFailure($e);
