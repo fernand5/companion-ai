@@ -153,6 +153,21 @@ class PlanLoadGuard
      */
     public function removedEvidenceCeilings(User $user): array
     {
+        // Nearly always nothing was removed or set aside: one query says so and nothing more is read.
+        $anything = DB::table('users')
+            ->where('users.id', $user->id)
+            ->where(fn ($either) => $either
+                ->whereExists(fn ($query) => $query->from('workout_sessions')->where('workout_sessions.user_id', $user->id)->whereNotNull('workout_sessions.voided_at'))
+                ->orWhereExists(fn ($query) => $query->from('workout_plan_exercises')
+                    ->join('workout_plans', 'workout_plans.id', '=', 'workout_plan_exercises.workout_plan_id')
+                    ->where('workout_plans.user_id', $user->id)
+                    ->whereNotNull('workout_plan_exercises.draft_performance')))
+            ->exists();
+
+        if (! $anything) {
+            return [];
+        }
+
         $since = $user->localNow()->subDays(ProgressionPolicy::DEMONSTRATED_LOAD_DAYS)->toDateString();
 
         $removed = DB::table('workout_sets')
@@ -339,6 +354,10 @@ class PlanLoadGuard
             ->selectRaw('workout_plan_exercises.exercise_slug as slug, date(workout_plans.planned_date) as day, max(workout_plan_exercises.planned_weight_kg) as load_kg')
             ->groupBy('workout_plan_exercises.exercise_slug', DB::raw('date(workout_plans.planned_date)'))
             ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
 
         $loads = [];
         $ceilings = $this->removedEvidenceCeilings($user);
