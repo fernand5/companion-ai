@@ -182,7 +182,7 @@ async function discard(exerciseId: number) {
               @confirm="discard(exercise.id)"
               @cancel="discarding = null"
             />
-            <button v-else type="button" data-testid="discard" class="min-h-11 rounded-lg border border-slate-300 px-3 py-2" @click="discarding = exercise.id">
+            <button v-show="discarding !== exercise.id" type="button" data-testid="discard" class="min-h-11 rounded-lg border border-slate-300 px-3 py-2" @click="discarding = exercise.id">
               {{ t('todaysPlan.discard') }}
             </button>
             <p v-if="discardError" role="alert" class="text-red-600">{{ discardError }}</p>

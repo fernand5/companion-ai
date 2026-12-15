@@ -86,7 +86,7 @@ async function restore(id: number) {
             @confirm="restore(session.id)"
             @cancel="confirming = null"
           />
-          <button v-else type="button" data-test="restore" class="mt-2 min-h-11 rounded-lg border border-slate-300 px-4 py-2" @click="confirming = session.id">
+          <button v-show="confirming !== session.id" type="button" data-test="restore" class="mt-2 min-h-11 rounded-lg border border-slate-300 px-4 py-2" @click="confirming = session.id">
             {{ t('activity.removed.restore') }}
           </button>
         </li>

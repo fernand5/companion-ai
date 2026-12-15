@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 /**
  * A question before something is removed, discarded or restored. Focus lands on the safe choice, Escape takes it,
@@ -16,8 +16,12 @@ onMounted(() => {
   cancel.value?.focus()
 })
 
+// After the redraw: the button that opened the question is hidden while it is asked, and shown again now.
 onBeforeUnmount(() => {
-  if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+  const back = opener
+  void nextTick(() => {
+    if (back instanceof HTMLElement && back.isConnected) back.focus()
+  })
 })
 </script>
 

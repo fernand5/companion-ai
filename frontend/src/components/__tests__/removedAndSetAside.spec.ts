@@ -107,6 +107,20 @@ describe('removed workouts, set-aside sets and weight warnings', () => {
     wrapper.unmount()
   })
 
+  it('returns focus to the button that opened a question', async () => {
+    useWorkoutPlanStore().today = plan
+    const wrapper = mount(TodaysPlanCard, { attachTo: document.body })
+    const opener = wrapper.find('[data-testid="discard"]').element as HTMLButtonElement
+    opener.focus()
+
+    await wrapper.find('[data-testid="discard"]').trigger('click')
+    await wrapper.find('[data-test="cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(document.activeElement).toBe(opener)
+    wrapper.unmount()
+  })
+
   it('shows the set-aside sets and the weight warning, and discards only after confirmation', async () => {
     useWorkoutPlanStore().today = plan
     vi.mocked(planService.fetchPlanForDate).mockResolvedValue(plan)

@@ -55,7 +55,7 @@ async function run(change: () => Promise<void>) {
           @confirm="run(() => store.removeUnlisted(session.id))"
           @cancel="confirming = null"
         />
-        <div v-else class="mt-2 flex flex-wrap gap-2">
+        <div v-show="confirming !== session.id" class="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             data-test="keep"
