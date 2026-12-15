@@ -57,6 +57,7 @@ return [
         'restore_recorded_again' => 'El plan del :date se volvió a registrar después de quitar este entrenamiento, así que no se restauró.',
         'restore_skipped_since' => 'Un ejercicio del :date se omitió después de quitar este entrenamiento. Restablécelo primero y luego restáuralo.',
         'plan_has_set_aside_values' => 'Este día tiene series que anotaste y luego desmarcaste. Regístralas o descártalas antes de reemplazar el plan.',
+        'voiding_unavailable' => 'Por ahora no se pueden quitar ni restaurar registros.',
         'entry_already_removed' => 'Ese registro ya se había guardado y después se eliminó.',
     ],
 ];

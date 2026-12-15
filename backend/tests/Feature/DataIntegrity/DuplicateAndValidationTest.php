@@ -9,6 +9,7 @@ use App\Services\Fitness\RequestReplay;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class DuplicateAndValidationTest extends TestCase
@@ -84,6 +85,7 @@ class DuplicateAndValidationTest extends TestCase
         $this->assertSame(1, WorkoutSession::count());
     }
 
+    #[Group('voiding-writes')]
     public function test_a_late_retry_does_not_bring_back_a_removed_workout(): void
     {
         $body = $this->workout((string) Str::uuid());
@@ -94,6 +96,7 @@ class DuplicateAndValidationTest extends TestCase
         $this->assertSame(0, WorkoutSession::count());
     }
 
+    #[Group('voiding-writes')]
     public function test_the_new_refusals_are_worded_in_the_users_language(): void
     {
         $this->user->update(['locale' => 'es']);

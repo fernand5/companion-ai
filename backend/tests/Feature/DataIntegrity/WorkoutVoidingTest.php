@@ -14,6 +14,7 @@ use App\Services\Ai\DTOs\AiResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\FakeAiProvider;
 use Tests\TestCase;
 
@@ -61,6 +62,7 @@ class WorkoutVoidingTest extends TestCase
         return ActivityLog::where('user_id', $this->user->id)->whereNotNull('workout_session_id')->firstOrFail();
     }
 
+    #[Group('voiding-writes')]
     public function test_voiding_a_completed_day_returns_it_to_pending_and_keeps_the_record(): void
     {
         $plan = $this->planToday('Squat', 'Row');
@@ -80,6 +82,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertSame(2, DB::table('workout_exercises')->count());
     }
 
+    #[Group('voiding-writes')]
     public function test_the_day_can_be_done_again_and_only_the_new_work_counts(): void
     {
         $plan = $this->planToday('Squat');
@@ -94,6 +97,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertSame(1, ActivityLog::count());
     }
 
+    #[Group('voiding-writes')]
     public function test_a_deliberate_skip_stays_a_skip(): void
     {
         $plan = $this->planToday('Squat', 'Row');
@@ -106,6 +110,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertSame('planned', $plan->fresh()->status);
     }
 
+    #[Group('voiding-writes')]
     public function test_work_recorded_by_another_valid_session_keeps_its_completion(): void
     {
         $plan = $this->planToday('Squat', 'Row');
@@ -125,6 +130,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertSame('in_progress', $plan->status);
     }
 
+    #[Group('voiding-writes')]
     public function test_voiding_twice_changes_nothing_the_second_time(): void
     {
         $this->postJson('/api/workouts', ['exercises' => [['exercise_name' => 'Squat', 'sets' => 1, 'reps' => 5, 'weight_kg' => 60]]])->assertSuccessful();
@@ -141,6 +147,7 @@ class WorkoutVoidingTest extends TestCase
         $this->putJson("/api/activity/{$entry->id}", ['notes' => 'x'])->assertNotFound();
     }
 
+    #[Group('voiding-writes')]
     public function test_another_user_can_neither_see_nor_touch_it(): void
     {
         $this->postJson('/api/workouts', ['exercises' => [['exercise_name' => 'Squat', 'sets' => 1, 'reps' => 5, 'weight_kg' => 60]]])->assertSuccessful();
@@ -155,6 +162,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertSame(0, DB::table('workout_sessions')->whereNotNull('voided_at')->count());
     }
 
+    #[Group('voiding-writes')]
     public function test_workouts_removed_by_the_old_delete_are_listed_for_review_and_nothing_is_changed(): void
     {
         $this->postJson('/api/workouts', ['exercises' => [['exercise_name' => 'Squat', 'sets' => 1, 'reps' => 5, 'weight_kg' => 60]]])->assertSuccessful();
@@ -182,6 +190,7 @@ class WorkoutVoidingTest extends TestCase
         $this->assertCount(0, $this->getJson('/api/workouts/unlisted')->assertOk()->json());
     }
 
+    #[Group('voiding-writes')]
     public function test_the_stored_weekly_recap_and_the_dashboard_advice_are_written_again(): void
     {
         config(['ai.api_key' => 'fake']);
@@ -218,6 +227,7 @@ class WorkoutVoidingTest extends TestCase
         $this->putJson("/api/activity/{$entry->id}", ['metadata' => ['exercise_count' => 9]])->assertStatus(422);
     }
 
+    #[Group('voiding-writes')]
     public function test_the_ownership_and_identity_of_other_records_are_untouched(): void
     {
         $child = User::factory()->create(['name' => 'Synthetic Child']);

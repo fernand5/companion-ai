@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class ActivityTest extends TestCase
@@ -63,6 +64,7 @@ class ActivityTest extends TestCase
         $response->assertOk()->assertJsonCount(1);
     }
 
+    #[Group('voiding-writes')]
     public function test_user_can_update_and_delete_their_activity_log(): void
     {
         $user = User::factory()->create();

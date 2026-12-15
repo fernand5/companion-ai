@@ -67,6 +67,7 @@ return [
         'restore_recorded_again' => 'The plan for :date has been recorded again since this workout was removed, so it was not restored.',
         'restore_skipped_since' => 'An exercise on :date was skipped after this workout was removed. Reset it first, then restore.',
         'plan_has_set_aside_values' => 'This day has sets you entered and then unticked. Log them or discard them before the plan is replaced.',
+        'voiding_unavailable' => 'Removing and restoring records is not available right now.',
         'entry_already_removed' => 'That entry was already saved and has since been removed.',
     ],
 ];

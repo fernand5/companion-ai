@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\WorkoutSet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class BodyWeightCorrectionTest extends TestCase
@@ -51,6 +52,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertSame(82.0, $this->profileWeight());
     }
 
+    #[Group('voiding-writes')]
     public function test_removing_an_older_measurement_leaves_the_current_weight(): void
     {
         $older = $this->weigh(80, 5);
@@ -61,6 +63,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertSame(82.0, $this->profileWeight());
     }
 
+    #[Group('voiding-writes')]
     public function test_removing_the_only_measurement_clears_the_weight_and_invents_nothing(): void
     {
         $only = $this->weigh(95);
@@ -71,6 +74,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertCount(0, $this->getJson('/api/weight')->assertOk()->json());
     }
 
+    #[Group('voiding-writes')]
     public function test_two_measurements_on_one_date_the_later_one_counts_and_then_the_earlier(): void
     {
         $this->weigh(80);
@@ -83,6 +87,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertSame(80.0, $this->profileWeight());
     }
 
+    #[Group('voiding-writes')]
     public function test_a_backdated_measurement_does_not_replace_a_newer_one_until_it_becomes_the_newest(): void
     {
         $current = $this->weigh(82, 1);
@@ -98,6 +103,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertNotSame(0, $current);
     }
 
+    #[Group('voiding-writes')]
     public function test_a_weight_the_user_set_on_the_profile_is_left_alone(): void
     {
         $id = $this->weigh(180);
@@ -121,6 +127,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertSame(80.0, (float) $this->getJson('/api/weight')->json('0.metadata.weight_kg'));
     }
 
+    #[Group('voiding-writes')]
     public function test_another_user_cannot_correct_or_remove_it(): void
     {
         $id = $this->weigh(80);
@@ -131,6 +138,7 @@ class BodyWeightCorrectionTest extends TestCase
         $this->assertSame(80.0, $this->profileWeight());
     }
 
+    #[Group('voiding-writes')]
     public function test_correcting_body_weight_never_changes_a_recorded_load(): void
     {
         $this->postJson('/api/workouts', ['exercises' => [['exercise_name' => 'Squat', 'sets' => 1, 'reps' => 5, 'weight_kg' => 60]]])->assertSuccessful();

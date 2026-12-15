@@ -8,6 +8,7 @@ use App\Models\WorkoutPlanExercise;
 use App\Services\Fitness\WorkoutPlanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** A suggestion, or a "keep as it is", that rested on a workout that was then voided. */
@@ -60,6 +61,7 @@ class VoidedEvidenceProgressionTest extends TestCase
         return (float) WorkoutPlanExercise::orderBy('id')->firstOrFail()->planned_weight_kg;
     }
 
+    #[Group('voiding-writes')]
     public function test_approving_a_suggestion_whose_evidence_was_voided_is_refused_and_changes_nothing(): void
     {
         foreach ([9, 5, 2] as $daysAgo) {
@@ -73,6 +75,7 @@ class VoidedEvidenceProgressionTest extends TestCase
         $this->assertSame(40.0, $this->plannedWeight());
     }
 
+    #[Group('voiding-writes')]
     public function test_a_kept_suggestion_does_not_stay_hidden_once_the_evidence_changes(): void
     {
         foreach ([12, 9, 5, 2] as $daysAgo) {

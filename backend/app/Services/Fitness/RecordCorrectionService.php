@@ -34,6 +34,7 @@ class RecordCorrectionService
         DB::transaction(function () use ($user, $activityId) {
             $log = ActivityLog::withoutGlobalScope(ExcludeVoided::class)->lockForUpdate()->findOrFail($activityId);
             $this->assertOwner($user, $log->user_id);
+            $this->assertVoidingEnabled();
 
             if ($log->voided_at !== null) {
                 return;
@@ -63,6 +64,7 @@ class RecordCorrectionService
         DB::transaction(function () use ($user, $sessionId) {
             $session = WorkoutSession::withoutGlobalScope(ExcludeVoided::class)->lockForUpdate()->findOrFail($sessionId);
             $this->assertOwner($user, $session->user_id);
+            $this->assertVoidingEnabled();
 
             if ($session->voided_at !== null) {
                 return;
@@ -115,6 +117,7 @@ class RecordCorrectionService
         DB::transaction(function () use ($user, $sessionId) {
             $session = WorkoutSession::withoutGlobalScope(ExcludeVoided::class)->lockForUpdate()->findOrFail($sessionId);
             $this->assertOwner($user, $session->user_id);
+            $this->assertVoidingEnabled();
 
             if ($session->voided_at === null) {
                 return;
@@ -256,6 +259,14 @@ class RecordCorrectionService
     private function forgetSummaryFor(User $user, string $date): void
     {
         $user->weeklySummaries()->whereDate('week_start', Carbon::parse($date)->startOfWeek()->toDateString())->delete();
+    }
+
+    /** See config/fitness.php. Only the writes are switched; reads ignore voided records either way. */
+    private function assertVoidingEnabled(): void
+    {
+        if (! config('fitness.voiding_enabled')) {
+            throw ValidationException::withMessages(['record' => 'Removing and restoring records is not available right now.']);
+        }
     }
 
     private function assertOwner(User $user, int $ownerId): void

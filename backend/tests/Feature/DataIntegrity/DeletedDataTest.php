@@ -10,6 +10,7 @@ use App\Services\Fitness\Progression\ProgressionDecision;
 use App\Services\Fitness\Progression\ProgressionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** What a user removes or corrects must stop affecting anything the application works out. */
@@ -43,6 +44,7 @@ class DeletedDataTest extends TestCase
         $this->deleteJson("/api/activity/{$log->id}")->assertNoContent();
     }
 
+    #[Group('voiding-writes')]
     public function test_a_removed_workout_leaves_the_workout_list_and_exercise_history(): void
     {
         $this->logBench(200);
@@ -52,6 +54,7 @@ class DeletedDataTest extends TestCase
         $this->assertCount(0, $this->getJson('/api/exercises/bench-press/history')->assertOk()->json('sessions'));
     }
 
+    #[Group('voiding-writes')]
     public function test_a_removed_workout_leaves_the_coachs_performance_context(): void
     {
         $this->logBench(200);
@@ -60,6 +63,7 @@ class DeletedDataTest extends TestCase
         $this->assertSame('', app(PerformanceContext::class)->render($this->user));
     }
 
+    #[Group('voiding-writes')]
     public function test_a_removed_workout_no_longer_feeds_progression(): void
     {
         foreach ([9, 6, 3] as $daysAgo) {
@@ -78,6 +82,7 @@ class DeletedDataTest extends TestCase
         $this->assertSame([], $after->supportingSessions);
     }
 
+    #[Group('voiding-writes')]
     public function test_a_mistyped_load_that_was_removed_cannot_justify_a_planned_weight(): void
     {
         $this->logBench(200);
@@ -91,6 +96,7 @@ class DeletedDataTest extends TestCase
         $this->assertNull($result['arguments']['exercises'][0]['planned_weight_kg'] ?? null);
     }
 
+    #[Group('voiding-writes')]
     public function test_removing_the_latest_weight_restores_the_previous_one(): void
     {
         $this->user->fitnessProfile()->create([]);
