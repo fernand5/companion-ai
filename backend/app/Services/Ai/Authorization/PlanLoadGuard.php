@@ -4,6 +4,7 @@ namespace App\Services\Ai\Authorization;
 
 use App\Models\User;
 use App\Models\WorkoutExercise;
+use App\Models\WorkoutPlanExercise;
 use App\Services\Fitness\Progression\ProgressionPolicy;
 use App\Support\ExerciseSlug;
 use Illuminate\Support\Facades\DB;
@@ -144,6 +145,67 @@ class PlanLoadGuard
     }
 
     /**
+     * Exercises whose plan weights may rest on records that are gone: something heavier than what still stands was
+     * removed (voided) or unticked. Keyed by slug, with the most a planned weight can be and still be supported by
+     * the records that remain (zero when none do). Nothing here changes a plan.
+     *
+     * @return array<string, float>
+     */
+    public function removedEvidenceCeilings(User $user): array
+    {
+        $since = $user->localNow()->subDays(ProgressionPolicy::DEMONSTRATED_LOAD_DAYS)->toDateString();
+
+        $removed = DB::table('workout_sets')
+            ->join('workout_exercises', 'workout_exercises.id', '=', 'workout_sets.workout_exercise_id')
+            ->join('workout_sessions', 'workout_sessions.id', '=', 'workout_exercises.workout_session_id')
+            ->where('workout_sessions.user_id', $user->id)
+            ->whereNotNull('workout_sessions.voided_at')
+            ->where('workout_exercises.recorded_as', '!=', WorkoutExercise::RECORDED_AS_PLANNED)
+            ->where('workout_sets.completed', true)
+            ->whereNotNull('workout_sets.weight_kg')
+            ->whereDate('workout_sessions.logged_date', '>=', $since)
+            ->groupBy('workout_exercises.exercise_slug')
+            ->selectRaw('workout_exercises.exercise_slug as slug, max(workout_sets.weight_kg) as top')
+            ->pluck('top', 'slug')
+            ->map(fn ($top) => (float) $top)
+            ->all();
+
+        $setAside = WorkoutPlanExercise::query()
+            ->whereNotNull('draft_performance')
+            ->whereHas('workoutPlan', fn ($plan) => $plan->where('user_id', $user->id))
+            ->get(['exercise_slug', 'draft_performance']);
+
+        foreach ($setAside as $exercise) {
+            foreach ($exercise->draft_performance['sets'] ?? [] as $set) {
+                if (($set['completed'] ?? false) && isset($set['weight_kg'])) {
+                    $removed[$exercise->exercise_slug] = max($removed[$exercise->exercise_slug] ?? 0.0, (float) $set['weight_kg']);
+                }
+            }
+        }
+
+        if ($removed === []) {
+            return [];
+        }
+
+        $standing = $this->demonstratedLoads($user, array_keys($removed));
+        $ceilings = [];
+
+        foreach ($removed as $slug => $top) {
+            if ($top > ($standing[$slug] ?? 0.0)) {
+                $ceilings[$slug] = isset($standing[$slug]) ? ProgressionPolicy::ceilingKg($standing[$slug]) : 0.0;
+            }
+        }
+
+        return $ceilings;
+    }
+
+    /** @param  array<string, float>  $ceilings  from removedEvidenceCeilings() */
+    public static function restsOnRemovedEvidence(array $ceilings, ?string $slug, ?float $plannedKg): bool
+    {
+        return $slug !== null && $plannedKg !== null && isset($ceilings[$slug]) && $plannedKg > $ceilings[$slug] + 1e-9;
+    }
+
+    /**
      * The heaviest recorded load for one exact exercise and the maximum a plan may carry for it,
      * or null when nothing is recorded (there is then nothing to compare with).
      *
@@ -279,8 +341,14 @@ class PlanLoadGuard
             ->get();
 
         $loads = [];
+        $ceilings = $this->removedEvidenceCeilings($user);
 
         foreach ($rows as $row) {
+            // A weight that rests on removed records is left where it is, but never justifies writing it again.
+            if (self::restsOnRemovedEvidence($ceilings, $row->slug, (float) $row->load_kg)) {
+                continue;
+            }
+
             $loads[$row->slug][substr((string) $row->day, 0, 10)] = (float) $row->load_kg;
         }
 
