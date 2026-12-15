@@ -54,6 +54,8 @@ return [
         'date_outside_range' => 'La fecha :date está fuera de los días que se pueden planificar (:start a :end).',
         'date_outside_week' => 'La fecha :date está fuera de la semana actual (:start a :end).',
         'invalid_steps' => 'Los pasos deben ser un número entero de 0 a 200.000.',
+        'restore_recorded_again' => 'El plan del :date se volvió a registrar después de quitar este entrenamiento, así que no se restauró.',
+        'restore_skipped_since' => 'Un ejercicio del :date se omitió después de quitar este entrenamiento. Restablécelo primero y luego restáuralo.',
         'entry_already_removed' => 'Ese registro ya se había guardado y después se eliminó.',
     ],
 ];

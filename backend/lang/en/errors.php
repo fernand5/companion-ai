@@ -64,6 +64,8 @@ return [
         'date_outside_range' => 'Date :date is outside the days that can be planned (:start to :end).',
         'date_outside_week' => 'Date :date is outside the current week (:start to :end).',
         'invalid_steps' => 'Steps must be a whole number from 0 to 200,000.',
+        'restore_recorded_again' => 'The plan for :date has been recorded again since this workout was removed, so it was not restored.',
+        'restore_skipped_since' => 'An exercise on :date was skipped after this workout was removed. Reset it first, then restore.',
         'entry_already_removed' => 'That entry was already saved and has since been removed.',
     ],
 ];

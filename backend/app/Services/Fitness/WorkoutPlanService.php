@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutPlan;
 use App\Models\WorkoutPlanExercise;
+use App\Models\WorkoutSession;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -458,6 +459,31 @@ class WorkoutPlanService
             && $plan->exercises->every(fn (WorkoutPlanExercise $e) => $e->status === WorkoutPlanExercise::STATUS_SKIPPED);
 
         $plan->update(['status' => $allSkipped ? WorkoutPlan::STATUS_SKIPPED : WorkoutPlan::STATUS_PLANNED]);
+    }
+
+    /**
+     * A removed workout is being put back (after RecordCorrectionService checked nothing has moved on). Each
+     * exercise it recorded takes back what it said before the removal; without that memory, it follows from
+     * what was performed.
+     *
+     * @param  array<int|string, array<string, mixed>>  $before  plan exercise id => its state before the removal
+     * @param  \Illuminate\Support\Collection<int, WorkoutExercise>  $performed  keyed by plan exercise id
+     */
+    public function restoreDay(User $user, WorkoutPlan $plan, WorkoutSession $session, array $before, $performed): void
+    {
+        foreach ($plan->exercises()->get() as $exercise) {
+            if (! $performed->has($exercise->id)) {
+                continue;
+            }
+
+            $exercise->update($before[$exercise->id] ?? [
+                'status' => $performed[$exercise->id]->performedSets()->exists() ? WorkoutPlanExercise::STATUS_COMPLETED : WorkoutPlanExercise::STATUS_PARTIAL,
+                'completed_at' => $session->created_at,
+            ]);
+        }
+
+        $plan->update(['workout_session_id' => $session->id]);
+        $this->recomputeStatus($user, $plan->fresh('exercises'));
     }
 
     /**

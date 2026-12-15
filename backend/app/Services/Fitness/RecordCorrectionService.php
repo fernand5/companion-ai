@@ -7,11 +7,13 @@ use App\Models\Scopes\ExcludeVoided;
 use App\Models\User;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutPlan;
+use App\Models\WorkoutPlanExercise;
 use App\Models\WorkoutSession;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Removing and correcting what was recorded. Nothing is deleted: a record is marked voided, which every
@@ -75,7 +77,7 @@ class RecordCorrectionService
                 ->lockForUpdate()
                 ->get();
 
-            $session->forceFill(['voided_at' => now()])->save();
+            $session->forceFill(['voided_at' => now(), 'voided_state' => $this->planDayState($plans)])->save();
             ActivityLog::where('workout_session_id', $session->id)->update(['voided_at' => now()]);
 
             foreach ($plans as $plan) {
@@ -84,6 +86,105 @@ class RecordCorrectionService
 
             $this->forgetSummaryFor($user, $session->logged_date->toDateString());
         });
+    }
+
+    /**
+     * The owner's removed workouts, newest removal first, for review and restore. Nothing that calculates
+     * anything reads this: it is the one deliberate look past the voided mark.
+     *
+     * @return Collection<int, WorkoutSession>
+     */
+    public function removed(User $user): Collection
+    {
+        return WorkoutSession::withoutGlobalScope(ExcludeVoided::class)
+            ->where('user_id', $user->id)
+            ->whereNotNull('voided_at')
+            ->with(['exercises' => fn ($exercises) => $exercises->withoutGlobalScope('activeSession')->with(['performedSets', 'planExercise'])])
+            ->orderByDesc('voided_at')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get();
+    }
+
+    /**
+     * Puts a removed workout back, only when its owner asks. Repeatable. If its plan day has moved on since, nothing
+     * is changed and the reason is given: restoring never writes over what was recorded or decided afterwards.
+     */
+    public function restoreSession(User $user, int $sessionId): void
+    {
+        DB::transaction(function () use ($user, $sessionId) {
+            $session = WorkoutSession::withoutGlobalScope(ExcludeVoided::class)->lockForUpdate()->findOrFail($sessionId);
+            $this->assertOwner($user, $session->user_id);
+
+            if ($session->voided_at === null) {
+                return;
+            }
+
+            $performed = WorkoutExercise::withoutGlobalScope('activeSession')
+                ->where('workout_session_id', $session->id)->get()->keyBy('workout_plan_exercise_id')->forget('');
+            $plans = WorkoutPlan::where('user_id', $user->id)
+                ->whereHas('exercises', fn (Builder $exercises) => $exercises->whereIn('id', $performed->keys()))
+                ->with('exercises')
+                ->lockForUpdate()
+                ->get();
+
+            $this->assertNoConflict($session, $plans, $performed->keys()->all());
+
+            $before = $session->voided_state['exercises'] ?? [];
+            $session->forceFill(['voided_at' => null, 'voided_state' => null])->save();
+            ActivityLog::withoutGlobalScope(ExcludeVoided::class)->where('workout_session_id', $session->id)->update(['voided_at' => null]);
+
+            foreach ($plans as $plan) {
+                $this->plans->restoreDay($user, $plan, $session, $before, $performed);
+            }
+
+            // A workout with no plan day is listed again as it was.
+            if ($plans->isEmpty()) {
+                $this->workouts->ensureMirrorLog($user, $session);
+            }
+
+            $this->forgetSummaryFor($user, $session->logged_date->toDateString());
+        });
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, WorkoutPlan>  $plans
+     * @param  array<int, int>  $performed  plan exercise ids the removed workout recorded
+     */
+    private function assertNoConflict(WorkoutSession $session, $plans, array $performed): void
+    {
+        foreach ($plans as $plan) {
+            $date = $plan->planned_date->toDateString();
+            $mine = $plan->exercises->whereIn('id', $performed);
+
+            $recordedAgain = WorkoutExercise::whereIn('workout_plan_exercise_id', $mine->pluck('id'))->exists()
+                || ($plan->workout_session_id !== null && $plan->workout_session_id !== $session->id);
+
+            if ($recordedAgain) {
+                throw ValidationException::withMessages(['workout' => "The plan for {$date} has been recorded again since this workout was removed, so it was not restored."]);
+            }
+
+            if ($mine->contains(fn (WorkoutPlanExercise $exercise) => $exercise->status === WorkoutPlanExercise::STATUS_SKIPPED)) {
+                throw ValidationException::withMessages(['workout' => "An exercise on {$date} was skipped after this workout was removed. Reset it first, then restore."]);
+            }
+        }
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, WorkoutPlan>  $plans
+     * @return array{exercises: array<int, array<string, mixed>>}
+     */
+    private function planDayState($plans): array
+    {
+        return ['exercises' => $plans->flatMap(fn (WorkoutPlan $plan) => $plan->exercises()->get())
+            ->mapWithKeys(fn (WorkoutPlanExercise $exercise) => [$exercise->id => [
+                'status' => $exercise->status,
+                'completed_at' => $exercise->completed_at?->toDateTimeString(),
+                'actual_sets' => $exercise->actual_sets,
+                'actual_reps' => $exercise->actual_reps,
+                'actual_weight_kg' => $exercise->actual_weight_kg !== null ? (float) $exercise->actual_weight_kg : null,
+                'actual_duration_seconds' => $exercise->actual_duration_seconds,
+            ]])->all()];
     }
 
     /**

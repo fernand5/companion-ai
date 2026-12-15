@@ -45,6 +45,8 @@ final class ApiErrorLocalizer
         'errors.validation.date_outside_week',
         'errors.validation.invalid_steps',
         'errors.validation.entry_already_removed',
+        'errors.validation.restore_recorded_again',
+        'errors.validation.restore_skipped_since',
     ];
 
     public static function localize(Response $response, Throwable $e): Response

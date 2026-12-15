@@ -48,4 +48,17 @@ class WorkoutController extends Controller
 
         return response()->json(null, 204);
     }
+
+    /** The owner's removed workouts, for review. They are part of no figure anywhere. */
+    public function removed(Request $request)
+    {
+        return WorkoutSessionResource::collection($this->corrections->removed($request->user()));
+    }
+
+    public function restore(Request $request, int $session)
+    {
+        $this->corrections->restoreSession($request->user(), $session);
+
+        return response()->json(null, 204);
+    }
 }

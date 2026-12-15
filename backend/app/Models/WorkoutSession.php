@@ -31,6 +31,7 @@ class WorkoutSession extends Model
             'logged_date' => 'date',
             'duration_minutes' => 'integer',
             'voided_at' => 'datetime',
+            'voided_state' => 'array',
         ];
     }
 
