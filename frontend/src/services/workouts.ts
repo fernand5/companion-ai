@@ -36,3 +36,12 @@ export function listWorkoutAgain(id: number) {
 export function deleteWorkout(id: number) {
   return api.delete(`/workouts/${id}`)
 }
+
+/** Workouts the user removed. They are part of no figure until restored. */
+export function fetchRemovedWorkouts() {
+  return api.get<WorkoutSession[]>('/workouts/removed').then((r) => r.data)
+}
+
+export function restoreWorkout(id: number) {
+  return api.post(`/workouts/${id}/restore`)
+}

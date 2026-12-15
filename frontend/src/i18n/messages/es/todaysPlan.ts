@@ -10,4 +10,8 @@ export const todaysPlan: TodaysPlan = {
   editSets: 'Editar series',
   logSets: 'Registrar series',
   resetPending: 'Restablecer a pendiente',
+  loadWarning: 'Revisa este peso antes de levantarlo: el registro del que salió se quitó.',
+  setAside: 'Apartado, no cuenta: {sets}',
+  discard: 'Descartar',
+  discardQuestion: '¿Descartar estas series? No se podrán recuperar.',
 }

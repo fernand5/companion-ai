@@ -13,8 +13,9 @@ export function fetchMessages(conversationId: number) {
   return api.get<Message[]>(`/conversations/${conversationId}/messages`).then((r) => r.data)
 }
 
-export function sendMessage(conversationId: number, content: string) {
+/** `clientRequestId` stays the same across retries of one send, so what the coach saves for it is saved once. */
+export function sendMessage(conversationId: number, content: string, clientRequestId?: string) {
   return api
-    .post<Message>(`/conversations/${conversationId}/messages`, { content })
+    .post<Message>(`/conversations/${conversationId}/messages`, { content, client_request_id: clientRequestId })
     .then((r) => r.data)
 }

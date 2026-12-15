@@ -113,6 +113,7 @@ export interface WorkoutSession {
   duration_minutes: number | null
   notes: string | null
   exercises: WorkoutExercise[]
+  voided_at?: string
 }
 
 export interface Conversation {
@@ -221,6 +222,10 @@ export interface WorkoutPlanExercise {
   /** Global demonstration image; only set once it has been generated. */
   image_url: string | null
   image_status: ExerciseImageStatus | null
+  /** Sets entered and then unticked: kept for the user, counted nowhere. */
+  draft?: { sets: Array<{ reps: number | null; weight_kg: number | null; duration_seconds: number | null; completed: boolean }> } | null
+  /** An upcoming weight that rests on records since removed. The weight itself is unchanged. */
+  load_warning?: 'evidence_removed' | null
 }
 
 export interface WorkoutPlan {

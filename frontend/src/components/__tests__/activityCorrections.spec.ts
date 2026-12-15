@@ -31,10 +31,10 @@ describe('removing and correcting what was recorded', () => {
     await wrapper.find('[data-test="remove"]').trigger('click')
     expect(activityService.deleteActivity).not.toHaveBeenCalled()
     await wrapper.find('[data-test="cancel"]').trigger('click')
-    expect(wrapper.find('[data-test="confirm-remove"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="confirm"]').exists()).toBe(false)
 
     await wrapper.find('[data-test="remove"]').trigger('click')
-    await wrapper.find('[data-test="confirm-remove"]').trigger('click')
+    await wrapper.find('[data-test="confirm"]').trigger('click')
     await flushPromises()
 
     expect(activityService.deleteActivity).toHaveBeenCalledWith(9)
@@ -47,7 +47,7 @@ describe('removing and correcting what was recorded', () => {
     const wrapper = mount(ActivityHistoryItem, { props: { log: entry } })
 
     await wrapper.find('[data-test="remove"]').trigger('click')
-    await wrapper.find('[data-test="confirm-remove"]').trigger('click')
+    await wrapper.find('[data-test="confirm"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
@@ -76,7 +76,7 @@ describe('removing and correcting what was recorded', () => {
 
     await wrapper.find('[data-test="remove"]').trigger('click')
     expect(workoutService.deleteWorkout).not.toHaveBeenCalled()
-    await wrapper.find('[data-test="confirm-remove"]').trigger('click')
+    await wrapper.find('[data-test="confirm"]').trigger('click')
     await flushPromises()
 
     expect(workoutService.deleteWorkout).toHaveBeenCalledWith(4)

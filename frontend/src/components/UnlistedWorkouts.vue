@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ConfirmAction from '@/components/ConfirmAction.vue'
 import WorkoutSessionSummary from '@/components/WorkoutSessionSummary.vue'
 import { useActivityStore } from '@/stores/activity'
 import { errorRef } from '@/utils/errors'
@@ -43,36 +44,30 @@ async function run(change: () => Promise<void>) {
         <p class="font-medium text-slate-800">{{ formatDate(session.logged_date) }}</p>
         <WorkoutSessionSummary :session="session" />
 
-        <p v-if="confirming === session.id" class="mt-2 text-slate-700">{{ t('activity.remove.question') }}</p>
-        <div class="mt-2 flex flex-wrap gap-2">
-          <template v-if="confirming === session.id">
-            <button
-              type="button"
-              data-test="confirm-remove"
-              :disabled="busy"
-              class="rounded-lg bg-red-600 px-3 py-2 font-semibold text-white disabled:opacity-60"
-              @click="run(() => store.removeUnlisted(session.id))"
-            >
-              {{ t('activity.remove.confirm') }}
-            </button>
-            <button type="button" class="rounded-lg border border-slate-300 px-3 py-2" @click="confirming = null">
-              {{ t('activity.remove.cancel') }}
-            </button>
-          </template>
-          <template v-else>
-            <button
-              type="button"
-              data-test="keep"
-              :disabled="busy"
-              class="rounded-lg border border-slate-300 px-3 py-2 disabled:opacity-60"
-              @click="run(() => store.keepUnlisted(session.id))"
-            >
-              {{ t('activity.unlisted.keep') }}
-            </button>
-            <button type="button" data-test="remove" class="rounded-lg border border-red-300 px-3 py-2 text-red-700" @click="confirming = session.id">
-              {{ t('activity.unlisted.remove') }}
-            </button>
-          </template>
+        <ConfirmAction
+          v-if="confirming === session.id"
+          class="mt-2"
+          danger
+          :question="t('activity.remove.question')"
+          :confirm-label="t('activity.remove.confirm')"
+          :cancel-label="t('activity.remove.cancel')"
+          :busy="busy"
+          @confirm="run(() => store.removeUnlisted(session.id))"
+          @cancel="confirming = null"
+        />
+        <div v-else class="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-test="keep"
+            :disabled="busy"
+            class="min-h-11 rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-60"
+            @click="run(() => store.keepUnlisted(session.id))"
+          >
+            {{ t('activity.unlisted.keep') }}
+          </button>
+          <button type="button" data-test="remove" class="min-h-11 rounded-lg border border-red-300 px-4 py-2 text-red-700" @click="confirming = session.id">
+            {{ t('activity.unlisted.remove') }}
+          </button>
         </div>
       </li>
     </ul>

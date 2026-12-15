@@ -13,6 +13,8 @@ export const useActivityStore = defineStore('activity', () => {
   const workouts = ref<WorkoutSession[]>([])
   /** Workouts that still count but have no History entry: shown so the user can keep or remove them. */
   const unlisted = ref<WorkoutSession[]>([])
+  /** Removed workouts, read only when the user asks to see them. */
+  const removed = ref<WorkoutSession[]>([])
   const loading = ref(false)
   const failure = errorRef()
   const error = failure.message
@@ -89,6 +91,16 @@ export const useActivityStore = defineStore('activity', () => {
     await refresh()
   }
 
+  async function loadRemoved() {
+    removed.value = (await workoutService.fetchRemovedWorkouts()) ?? []
+  }
+
+  async function restore(sessionId: number) {
+    await workoutService.restoreWorkout(sessionId)
+    removed.value = removed.value.filter((s) => s.id !== sessionId)
+    await refresh()
+  }
+
   async function removeUnlisted(sessionId: number) {
     await workoutService.deleteWorkout(sessionId)
     unlisted.value = unlisted.value.filter((s) => s.id !== sessionId)
@@ -115,5 +127,8 @@ export const useActivityStore = defineStore('activity', () => {
     correctWeight,
     removeUnlisted,
     keepUnlisted,
+    removed,
+    loadRemoved,
+    restore,
   }
 })

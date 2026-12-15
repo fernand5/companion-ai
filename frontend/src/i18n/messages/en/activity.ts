@@ -22,6 +22,15 @@ export const activity = {
     confirm: 'Remove',
     cancel: 'Cancel',
   },
+  removed: {
+    show: 'Show removed workouts',
+    hide: 'Hide removed workouts',
+    explain: 'Removed workouts count for nothing. Restoring one makes it count again.',
+    empty: 'No removed workouts.',
+    restore: 'Restore',
+    question: 'Restore this workout? It will count in your progress and with your coach again.',
+    sameDate: 'You already have a workout on this date. If you logged this one again, restoring it would count it twice.',
+  },
   correct: {
     weight: 'Weight (kg)',
     date: 'Date',

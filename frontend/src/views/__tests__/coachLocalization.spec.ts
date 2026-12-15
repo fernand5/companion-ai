@@ -65,7 +65,7 @@ describe('CoachView in both languages', () => {
     await wrapper.findAll('button')[0].trigger('click')
     await flushPromises()
 
-    expect(conversationService.sendMessage).toHaveBeenCalledWith(1, '¿Qué debo hacer hoy?')
+    expect(conversationService.sendMessage).toHaveBeenCalledWith(1, '¿Qué debo hacer hoy?', expect.any(String))
     expect(wrapper.text()).toContain('¿Qué debo hacer hoy?') // the person's message, as sent
     expect(wrapper.text()).toContain('Eco: ¿Qué debo hacer hoy?') // the coach's reply, untouched
   })
@@ -79,7 +79,7 @@ describe('CoachView in both languages', () => {
       await wrapper.get('form').trigger('submit')
       await flushPromises()
 
-      expect(conversationService.sendMessage).toHaveBeenCalledWith(1, 'add this workout to my dashboard')
+      expect(conversationService.sendMessage).toHaveBeenCalledWith(1, 'add this workout to my dashboard', expect.any(String))
     }
   })
 

@@ -38,6 +38,11 @@ function initialRows(): Row[] {
     }))
   }
 
+  // Sets that were entered and then unticked are offered back, not the target.
+  if (!recorded && props.exercise.draft) {
+    return props.exercise.draft.sets.map((set) => ({ ...set }))
+  }
+
   const e = props.exercise
   const hasTarget =
     e.planned_reps !== null || e.planned_weight_kg !== null || e.planned_duration_seconds !== null

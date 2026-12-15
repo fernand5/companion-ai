@@ -8,6 +8,10 @@ export const todaysPlan = {
   editSets: 'Edit sets',
   logSets: 'Log sets',
   resetPending: 'Reset to pending',
+  loadWarning: 'Check this weight before lifting it: the record it came from was removed.',
+  setAside: 'Set aside, not counted: {sets}',
+  discard: 'Discard',
+  discardQuestion: 'Discard these sets? They cannot be brought back.',
 }
 
 export type TodaysPlan = typeof todaysPlan

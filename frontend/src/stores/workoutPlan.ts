@@ -76,7 +76,15 @@ export const useWorkoutPlanStore = defineStore('workoutPlan', () => {
     }
   }
 
+  async function discardDraft(exerciseId: number) {
+    if (!today.value) return
+
+    await workoutPlanService.discardDraft(today.value.id, exerciseId)
+    await loadToday()
+  }
+
   return {
+    discardDraft,
     today,
     loading,
     error,

@@ -171,7 +171,7 @@ describe('answering from the Coach screen', () => {
     await wrapper.get('[data-testid="confirm-yes"]').trigger('click')
     await flushPromises()
 
-    expect(conversationService.sendMessage).toHaveBeenCalledWith(1, 'Yes')
+    expect(conversationService.sendMessage).toHaveBeenCalledWith(1, 'Yes', expect.any(String))
     expect(wrapper.find('[data-testid="confirm-yes"]').exists()).toBe(false)
   })
 
@@ -183,14 +183,14 @@ describe('answering from the Coach screen', () => {
     await flushPromises()
     await wrapper.get('[data-testid="confirm-yes"]').trigger('click')
     await flushPromises()
-    expect(conversationService.sendMessage).toHaveBeenLastCalledWith(1, 'Sí')
+    expect(conversationService.sendMessage).toHaveBeenLastCalledWith(1, 'Sí', expect.any(String))
 
     vi.mocked(conversationService.fetchMessages).mockResolvedValue([question()])
     useChatStore().messages = [question()]
     await nextTick()
     await wrapper.get('[data-testid="confirm-no"]').trigger('click')
     await flushPromises()
-    expect(conversationService.sendMessage).toHaveBeenLastCalledWith(1, 'No')
+    expect(conversationService.sendMessage).toHaveBeenLastCalledWith(1, 'No', expect.any(String))
   })
 
   it('a click while a turn is in flight is ignored (no duplicate answer)', async () => {

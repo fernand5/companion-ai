@@ -7,6 +7,7 @@ import ActivityHistoryItem from '@/components/ActivityHistoryItem.vue'
 import ActivityQuickLogForm from '@/components/ActivityQuickLogForm.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import WeightLogForm from '@/components/WeightLogForm.vue'
+import RemovedWorkouts from '@/components/RemovedWorkouts.vue'
 import UnlistedWorkouts from '@/components/UnlistedWorkouts.vue'
 import WorkoutLogForm from '@/components/WorkoutLogForm.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
@@ -66,5 +67,7 @@ const timeline = computed(() =>
         <ActivityHistoryItem v-for="log in timeline" :key="log.id" :log="log" :session="sessionFor(log)" />
       </ul>
     </section>
+
+    <RemovedWorkouts />
   </div>
 </template>

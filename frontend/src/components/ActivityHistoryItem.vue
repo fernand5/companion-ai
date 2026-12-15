@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ConfirmAction from '@/components/ConfirmAction.vue'
 import WorkoutSessionSummary from '@/components/WorkoutSessionSummary.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useActivityStore } from '@/stores/activity'
@@ -23,12 +24,14 @@ const error = failure.message
 
 const weight = ref<number | null>(null)
 const date = ref('')
+const firstField = ref<HTMLInputElement | null>(null)
 
 function startCorrecting() {
   weight.value = Number(props.log.metadata?.weight_kg ?? null)
   date.value = props.log.logged_date
   failure.clear()
   mode.value = 'correcting'
+  void nextTick(() => firstField.value?.focus())
 }
 
 async function run(change: () => Promise<void>) {
@@ -67,7 +70,7 @@ const correct = () => run(() => store.correctWeight(props.log.id, Number(weight.
           v-if="log.type === 'weight'"
           type="button"
           data-test="correct"
-          class="p-2 text-slate-400 hover:text-brand-700"
+          class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:text-brand-700"
           :aria-label="t('a11y.editWeight')"
           @click="startCorrecting"
         >
@@ -76,7 +79,7 @@ const correct = () => run(() => store.correctWeight(props.log.id, Number(weight.
         <button
           type="button"
           data-test="remove"
-          class="p-2 text-slate-400 hover:text-red-600"
+          class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:text-red-600"
           :aria-label="t('a11y.deleteActivityLog')"
           @click="mode = 'removing'"
         >
@@ -87,37 +90,31 @@ const correct = () => run(() => store.correctWeight(props.log.id, Number(weight.
 
     <WorkoutSessionSummary v-if="session" :session="session" />
 
-    <div v-if="mode === 'removing'" class="mt-3 space-y-2 border-t border-slate-100 pt-3" role="group">
-      <p class="text-slate-700">{{ t('activity.remove.question') }}</p>
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          data-test="confirm-remove"
-          :disabled="busy"
-          class="rounded-lg bg-red-600 px-3 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-          @click="remove"
-        >
-          {{ t('activity.remove.confirm') }}
-        </button>
-        <button type="button" data-test="cancel" class="rounded-lg border border-slate-300 px-3 py-2" @click="mode = 'idle'">
-          {{ t('activity.remove.cancel') }}
-        </button>
-      </div>
-    </div>
+    <ConfirmAction
+      v-if="mode === 'removing'"
+      class="mt-3 border-t border-slate-100 pt-3"
+      danger
+      :question="t('activity.remove.question')"
+      :confirm-label="t('activity.remove.confirm')"
+      :cancel-label="t('activity.remove.cancel')"
+      :busy="busy"
+      @confirm="remove"
+      @cancel="mode = 'idle'"
+    />
 
-    <form v-if="mode === 'correcting'" class="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3" @submit.prevent="correct">
+    <form v-if="mode === 'correcting'" class="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3" @submit.prevent="correct" @keydown.esc="mode = 'idle'">
       <label class="flex flex-col text-xs text-slate-500">
         {{ t('activity.correct.weight') }}
-        <input v-model.number="weight" type="number" step="0.1" min="20" max="400" required class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
+        <input ref="firstField" v-model.number="weight" type="number" step="0.1" min="20" max="400" required class="min-h-11 w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
       </label>
       <label class="flex flex-col text-xs text-slate-500">
         {{ t('activity.correct.date') }}
-        <input v-model="date" type="date" required class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
+        <input v-model="date" type="date" required class="min-h-11 rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
       </label>
-      <button type="submit" :disabled="busy" class="rounded-lg bg-brand-600 px-3 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+      <button type="submit" :disabled="busy" class="min-h-11 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
         {{ t('activity.correct.save') }}
       </button>
-      <button type="button" data-test="cancel" class="rounded-lg border border-slate-300 px-3 py-2" @click="mode = 'idle'">
+      <button type="button" data-test="cancel" class="min-h-11 rounded-lg border border-slate-300 px-4 py-2" @click="mode = 'idle'">
         {{ t('activity.remove.cancel') }}
       </button>
     </form>
