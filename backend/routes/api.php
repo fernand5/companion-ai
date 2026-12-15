@@ -59,6 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/workout-plans', [WorkoutPlanController::class, 'store']);
     Route::patch('/workout-plans/{plan}/exercises/{exercise}', [WorkoutPlanController::class, 'updateExercise']);
     Route::put('/workout-plans/{plan}/exercises/{exercise}/performance', [WorkoutPlanController::class, 'recordPerformance']);
+    Route::delete('/workout-plans/{plan}/exercises/{exercise}/draft', [WorkoutPlanController::class, 'discardDraft']);
     Route::get('/exercises/{exercise}/history', [ExerciseHistoryController::class, 'show']);
 
     // Calculated progression recommendations, and the user's explicit approval of one. Nothing here

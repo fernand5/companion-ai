@@ -114,9 +114,18 @@ class WorkoutPlan extends Model
      * Nothing the user has done is attached to this day, so it may be replaced wholesale if they confirm:
      * not started, not completed or partly done, and no exercise or session recorded against it.
      */
+    /**
+     * The user typed sets for an exercise and then unticked it. They count for nothing, but they are the user's
+     * work: a day that still holds some is not replaced underneath them.
+     */
+    public function holdsSetAsideValues(): bool
+    {
+        return $this->exercises()->whereNotNull('draft_performance')->exists();
+    }
+
     public function isReplaceable(): bool
     {
-        return in_array($this->status, [self::STATUS_PLANNED, self::STATUS_SKIPPED], true) && ! $this->hasRecordedPerformance();
+        return in_array($this->status, [self::STATUS_PLANNED, self::STATUS_SKIPPED], true) && ! $this->hasRecordedPerformance() && ! $this->holdsSetAsideValues();
     }
 
     /**

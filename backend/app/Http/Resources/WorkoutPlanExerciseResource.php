@@ -42,6 +42,8 @@ class WorkoutPlanExerciseResource extends JsonResource
                     ])->values()
                     : [],
             ] : null,
+            // Sets entered and then unticked: shown so they can be logged or discarded, and counted nowhere.
+            'draft' => $this->draft_performance !== null ? ['sets' => $this->draft_performance['sets']] : null,
             'image_url' => $image?->status === ExerciseImage::STATUS_READY ? $image->image_url : null,
             'image_status' => $image?->status,
         ];

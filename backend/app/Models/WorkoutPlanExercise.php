@@ -42,7 +42,11 @@ class WorkoutPlanExercise extends Model
         'actual_duration_seconds',
         'completed_at',
         'notes',
+        'draft_performance',
     ];
+
+    /** Set aside values are never serialized by accident into a response or the coach's context. */
+    protected $hidden = ['draft_performance'];
 
     protected static function booted(): void
     {
@@ -69,6 +73,7 @@ class WorkoutPlanExercise extends Model
             'actual_weight_kg' => 'decimal:2',
             'actual_duration_seconds' => 'integer',
             'completed_at' => 'datetime',
+            'draft_performance' => 'array',
         ];
     }
 

@@ -115,6 +115,12 @@ class WorkoutPlanService
                 ]);
             }
 
+            if ($plan && $plan->holdsSetAsideValues()) {
+                throw ValidationException::withMessages([
+                    'planned_date' => 'This day has sets you entered and then unticked. Log them or discard them before the plan is replaced.',
+                ]);
+            }
+
             if ($plan && ! $plan->isReplaceable()) {
                 throw ValidationException::withMessages([
                     'planned_date' => 'This day\'s workout has already been started or finished, so its plan can no longer be replaced.',
@@ -309,6 +315,19 @@ class WorkoutPlanService
         return $plan->fresh(['exercises.exerciseImage', 'exercises.performance.performedSets']);
     }
 
+    /** The owner chose to throw away the values set aside by an untick. Repeatable. */
+    public function discardSetAsideValues(User $user, WorkoutPlanExercise $exercise): void
+    {
+        $plan = $this->assertOwnership($user, $exercise);
+
+        if ($exercise->draft_performance === null) {
+            return;
+        }
+
+        $exercise->forceFill(['draft_performance' => null])->save();
+        $plan->touch();
+    }
+
     /**
      * Explicit per-set entry: what the user really did, set by set.
      *
@@ -328,6 +347,8 @@ class WorkoutPlanService
 
         DB::transaction(function () use ($user, $plan, $exercise, $sets, $completed, $notes) {
             $this->performanceService->store($user, $plan, $exercise, $sets, WorkoutExercise::RECORDED_ENTERED);
+            // New numbers were entered on purpose: whatever was set aside is replaced by them.
+            $exercise->forceFill(['draft_performance' => null])->save();
 
             // Fewer completed sets than planned means the exercise was only partly done.
             $isComplete = $completed === count($sets)
@@ -361,6 +382,7 @@ class WorkoutPlanService
 
         if ($given !== []) {
             $this->performanceService->store($user, $plan, $exercise, $given, WorkoutExercise::RECORDED_ENTERED);
+            $exercise->forceFill(['draft_performance' => null])->save();
 
             return $this->actualSummary($given);
         }
@@ -370,6 +392,14 @@ class WorkoutPlanService
         // Re-tapping "done" must not overwrite numbers the user already entered.
         if ($existing && $existing->recorded_as === WorkoutExercise::RECORDED_ENTERED) {
             return [];
+        }
+
+        // Ticking again after an untick brings back what was entered, not the plan's target.
+        if ($draft = $exercise->draft_performance) {
+            $this->performanceService->store($user, $plan, $exercise, $draft['sets'], $draft['recorded_as']);
+            $exercise->forceFill(['draft_performance' => null])->save();
+
+            return $this->actualSummary($draft['sets']);
         }
 
         $assumed = $validated['status'] === WorkoutPlanExercise::STATUS_COMPLETED

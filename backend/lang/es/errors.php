@@ -56,6 +56,7 @@ return [
         'invalid_steps' => 'Los pasos deben ser un número entero de 0 a 200.000.',
         'restore_recorded_again' => 'El plan del :date se volvió a registrar después de quitar este entrenamiento, así que no se restauró.',
         'restore_skipped_since' => 'Un ejercicio del :date se omitió después de quitar este entrenamiento. Restablécelo primero y luego restáuralo.',
+        'plan_has_set_aside_values' => 'Este día tiene series que anotaste y luego desmarcaste. Regístralas o descártalas antes de reemplazar el plan.',
         'entry_already_removed' => 'Ese registro ya se había guardado y después se eliminó.',
     ],
 ];

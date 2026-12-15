@@ -45,6 +45,7 @@ final class ApiErrorLocalizer
         'errors.validation.date_outside_week',
         'errors.validation.invalid_steps',
         'errors.validation.entry_already_removed',
+        'errors.validation.plan_has_set_aside_values',
         'errors.validation.restore_recorded_again',
         'errors.validation.restore_skipped_since',
     ];
