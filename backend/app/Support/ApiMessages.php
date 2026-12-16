@@ -92,6 +92,33 @@ final class ApiMessages
         return __('errors.validation.set_needs_value');
     }
 
+    /** Why an account may not use the AI coach, by stable reason code. */
+    public static function aiNotPermitted(string $reason): string
+    {
+        return match ($reason) {
+            'age_unconfirmed' => __('errors.ai_access.age_unconfirmed'),
+            'restricted' => __('errors.ai_access.restricted'),
+            'profile_under_18' => __('errors.ai_access.profile_under_18'),
+            'notice_not_accepted' => __('errors.ai_access.notice_not_accepted'),
+            default => __('errors.ai_access.restricted'),
+        };
+    }
+
+    public static function consentStale(): string
+    {
+        return __('errors.consent.stale');
+    }
+
+    public static function legalDocumentsRequired(): string
+    {
+        return __('errors.consent.documents_required');
+    }
+
+    public static function ageConfirmationUnavailable(): string
+    {
+        return __('errors.consent.age_confirmation_unavailable');
+    }
+
     public static function recoveryUnavailable(): string
     {
         return __('errors.recovery.unavailable');

@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AdherenceController;
+use App\Http\Controllers\Api\AgeConfirmationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CoachController;
+use App\Http\Controllers\Api\ConsentController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExerciseHistoryController;
 use App\Http\Controllers\Api\ExerciseImageController;
+use App\Http\Controllers\Api\LegalController;
 use App\Http\Controllers\Api\PasswordRecoveryController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProgressController;
@@ -23,12 +26,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+// The notices are readable before anyone signs up.
+Route::get('/legal', [LegalController::class, 'index'])->middleware('throttle:60,1');
+Route::get('/legal/{document}', [LegalController::class, 'show'])->middleware('throttle:60,1');
 Route::post('/auth/forgot-password', [PasswordRecoveryController::class, 'forgot'])->middleware('throttle:password-forgot');
 Route::post('/auth/reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:password-reset');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/me/consents', [ConsentController::class, 'index']);
+    Route::post('/me/consents', [ConsentController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('/me/age-confirmation', [AgeConfirmationController::class, 'store'])->middleware('throttle:account-sensitive');
     Route::put('/me/locale', [AuthController::class, 'updateLocale'])->middleware('throttle:30,1');
 
     Route::get('/profile', [ProfileController::class, 'show']);

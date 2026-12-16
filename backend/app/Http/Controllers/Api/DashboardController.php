@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityLogResource;
 use App\Http\Resources\FitnessProfileResource;
 use App\Services\Ai\AiCoachService;
+use App\Services\Ai\AiNotPermittedException;
 use App\Services\Ai\AiProviderException;
 use App\Services\Fitness\ActivityService;
 use App\Services\Fitness\ProgressService;
@@ -33,6 +34,9 @@ class DashboardController extends Controller
                 $recommendation = $this->coachService->dashboardRecommendation($user);
             } catch (AiProviderException $e) {
                 $recommendationUnavailableReason = $e->userFacingReason();
+            } catch (AiNotPermittedException $e) {
+                // Not an error: this account is not allowed the AI coach, and the page says why.
+                $recommendationUnavailableReason = 'account_'.$e->access->value;
             }
         }
 

@@ -266,7 +266,7 @@ class ApiContractMatrixTest extends TestCase
             $response = $this->withHeaders(['X-App-Locale' => $lang])->postJson('/api/auth/register', ['email' => 'not-an-email', 'password' => 'x']);
             $response->assertStatus(422);
             $this->assertSame(['message', 'errors'], array_keys($response->json()));
-            $this->assertSame(['name', 'email', 'password'], array_keys($response->json('errors')));
+            $this->assertSame(['name', 'email', 'password', 'adult_confirmation', 'birth_year', 'accepted_documents'], array_keys($response->json('errors')));
         }
     }
 

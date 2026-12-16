@@ -24,6 +24,19 @@ return [
         'logged_out' => 'Logged out.',
     ],
 
+    'ai_access' => [
+        'age_unconfirmed' => 'The AI coach is off for this account until its owner is confirmed as 18 or older.',
+        'restricted' => 'The AI coach is not available for this account.',
+        'profile_under_18' => 'The AI coach is off because the age on this profile is under 18.',
+        'notice_not_accepted' => 'Read and accept the AI coach notice to use the AI coach.',
+    ],
+
+    'consent' => [
+        'documents_required' => 'Read and accept the current terms, privacy notice and AI coach notice to continue.',
+        'age_confirmation_unavailable' => 'This account cannot confirm its own age. Please contact the person who runs this service.',
+        'stale' => 'These documents changed while you were reading. Reload the page and read the new version.',
+    ],
+
     'recovery' => [
         'sent' => 'If an account exists for that email, a reset link is on its way. It works once and expires in :minutes minutes.',
         'unavailable' => 'Password recovery is not available yet. Please contact the person who runs this service.',

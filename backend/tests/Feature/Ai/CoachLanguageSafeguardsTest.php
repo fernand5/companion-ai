@@ -108,17 +108,23 @@ class CoachLanguageSafeguardsTest extends PerformanceEvalCase
 
         $this->assertSame([
             'Http/Controllers/Api/AuthController.php',
+            'Http/Controllers/Api/ConsentController.php', // B3: records which language a notice was shown in
+            'Http/Controllers/Api/LegalController.php', // B3: serves a notice's text in the asked language
             'Http/Middleware/SetRequestLocale.php',
             'Http/Requests/Auth/RegisterRequest.php',
             'Http/Requests/UpdateLocaleRequest.php',
             'Http/Resources/UserResource.php',
             'Models/User.php',
+            'Models/UserConsent.php', // B3: the language an acknowledged notice was shown in
+            'Notifications/PasswordResetNotification.php', // B3: the account's language for one email
             'Services/Ai/AiCoachService.php',
             'Services/Ai/CoachingPreferences.php',
             'Services/Ai/Notices/Commands.php', // which phrases the application's notices quote (presentation only)
             'Services/Ai/Notices/NoticeText.php', // the words of the application's own notices (presentation only)
             'Services/Ai/SystemPromptBuilder.php',
             'Services/Ai/WeeklySummaryService.php',
+            'Services/Legal/ConsentService.php', // B3: stores the language with an acknowledgement
+            'Services/Legal/LegalDocuments.php', // B3: picks the text file for a language
             'Support/ApiErrorLocalizer.php', // M3c: the wording of an error response, by exception kind (presentation only)
             'Support/AppLocale.php',
             'Support/ModelFacingLocale.php', // M3c: pins English around a tool call (the one place that sets a language)

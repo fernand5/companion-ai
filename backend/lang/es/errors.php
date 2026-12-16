@@ -17,6 +17,19 @@ return [
         'logged_out' => 'Sesión cerrada.',
     ],
 
+    'ai_access' => [
+        'age_unconfirmed' => 'El coach de IA está desactivado para esta cuenta hasta que se confirme que su titular tiene 18 años o más.',
+        'restricted' => 'El coach de IA no está disponible para esta cuenta.',
+        'profile_under_18' => 'El coach de IA está desactivado porque la edad de este perfil es menor de 18 años.',
+        'notice_not_accepted' => 'Lee y acepta el aviso del coach de IA para usarlo.',
+    ],
+
+    'consent' => [
+        'documents_required' => 'Lee y acepta los términos, el aviso de privacidad y el aviso del coach de IA vigentes para continuar.',
+        'age_confirmation_unavailable' => 'Esta cuenta no puede confirmar su propia edad. Contacta a la persona que administra este servicio.',
+        'stale' => 'Estos documentos cambiaron mientras los leías. Recarga la página y lee la nueva versión.',
+    ],
+
     'recovery' => [
         'sent' => 'Si existe una cuenta con ese correo, te llegará un enlace para restablecerla. Funciona una sola vez y caduca en :minutes minutos.',
         'unavailable' => 'La recuperación de contraseña aún no está disponible. Contacta a la persona que administra este servicio.',

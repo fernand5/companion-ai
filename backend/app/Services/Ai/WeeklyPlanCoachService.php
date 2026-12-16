@@ -55,6 +55,7 @@ class WeeklyPlanCoachService
 
     public function __construct(
         private readonly AiProvider $aiProvider,
+        private readonly AiEligibility $eligibility,
         private readonly GuardedToolExecutor $toolExecutor,
         private readonly FitnessContextBuilder $contextBuilder,
         private readonly SystemPromptBuilder $promptBuilder,
@@ -75,6 +76,8 @@ class WeeklyPlanCoachService
      */
     public function run(User $user, string $instruction, string $endpoint = self::ADAPT_ENDPOINT): array
     {
+        $this->eligibility->authorize($user);
+
         $startedAt = microtime(true);
         $latency = fn () => (int) round((microtime(true) - $startedAt) * 1000);
 

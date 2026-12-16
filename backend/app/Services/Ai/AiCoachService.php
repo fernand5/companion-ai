@@ -68,6 +68,7 @@ class AiCoachService
 
     public function __construct(
         private readonly AiProvider $aiProvider,
+        private readonly AiEligibility $eligibility,
         private readonly GuardedToolExecutor $toolExecutor,
         private readonly PlanChangeIntentClassifier $intentClassifier,
         private readonly PendingProposalStore $proposals,
@@ -84,6 +85,9 @@ class AiCoachService
 
     public function respond(User $user, Conversation $conversation, string $userMessage, ?string $clientRequestId = null): Message
     {
+        // Before anything is read for, or sent to, the provider: an account that may not use it gets nothing from it.
+        $this->eligibility->authorize($user);
+
         // The tool-calling loop can make several sequential Gemini calls (each
         // individually capped at 20s in GeminiProvider), which can cumulatively
         // exceed PHP's default script execution limit — that kills the request
@@ -1049,6 +1053,9 @@ class AiCoachService
      */
     public function dashboardRecommendation(User $user): string
     {
+        // Also guards the cached copy: an account that may not use the AI is not served what it once produced.
+        $this->eligibility->authorize($user);
+
         // Keyed and expired against the user's own local calendar day, not
         // the server's UTC clock — otherwise a user behind UTC (most of the
         // Americas) would get a cache boundary hours before their actual
