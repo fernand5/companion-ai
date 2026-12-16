@@ -17,6 +17,13 @@ return [
         'logged_out' => 'Sesión cerrada.',
     ],
 
+    'recovery' => [
+        'sent' => 'Si existe una cuenta con ese correo, te llegará un enlace para restablecerla. Funciona una sola vez y caduca en :minutes minutos.',
+        'unavailable' => 'La recuperación de contraseña aún no está disponible. Contacta a la persona que administra este servicio.',
+        'invalid_token' => 'Este enlace no es válido o ya caducó. Solicita uno nuevo.',
+        'reset_done' => 'Tu contraseña ha sido cambiada. Inicia sesión con la nueva contraseña.',
+    ],
+
     'coach' => [
         'busy' => 'Tu coach sigue trabajando en tu mensaje anterior; espera primero su respuesta.',
     ],

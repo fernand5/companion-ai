@@ -91,4 +91,24 @@ final class ApiMessages
     {
         return __('errors.validation.set_needs_value');
     }
+
+    public static function recoveryUnavailable(): string
+    {
+        return __('errors.recovery.unavailable');
+    }
+
+    public static function recoverySent(int $minutes): string
+    {
+        return __('errors.recovery.sent', ['minutes' => $minutes]);
+    }
+
+    public static function recoveryInvalidToken(): string
+    {
+        return __('errors.recovery.invalid_token');
+    }
+
+    public static function recoveryDone(): string
+    {
+        return __('errors.recovery.reset_done');
+    }
 }

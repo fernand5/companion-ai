@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\PasswordResetNotification;
 use App\Support\AppLocale;
 use Carbon\Carbon;
 use Database\Factories\UserFactory;
@@ -59,6 +60,12 @@ class User extends Authenticatable
     public function appLocale(): AppLocale
     {
         return AppLocale::fromStored($this->locale);
+    }
+
+    /** The reset email is sent in the account's own language and points at the single-page app. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PasswordResetNotification($token));
     }
 
     public function fitnessProfile(): HasOne

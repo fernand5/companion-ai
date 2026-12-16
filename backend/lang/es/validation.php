@@ -177,6 +177,7 @@ return [
         'password' => 'contraseña',
         'timezone' => 'zona horaria',
         'locale' => 'idioma',
+        'token' => 'enlace de restablecimiento',
         'content' => 'mensaje',
         'input' => 'texto',
         'proposal' => 'propuesta',

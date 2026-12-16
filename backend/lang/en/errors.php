@@ -24,6 +24,13 @@ return [
         'logged_out' => 'Logged out.',
     ],
 
+    'recovery' => [
+        'sent' => 'If an account exists for that email, a reset link is on its way. It works once and expires in :minutes minutes.',
+        'unavailable' => 'Password recovery is not available yet. Please contact the person who runs this service.',
+        'invalid_token' => 'This reset link is invalid or has expired. Request a new one.',
+        'reset_done' => 'Your password has been changed. Sign in with the new password.',
+    ],
+
     'coach' => [
         'busy' => 'Your coach is still working on your previous message — please wait for the reply first.',
     ],

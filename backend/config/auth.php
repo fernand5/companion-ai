@@ -103,6 +103,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Password recovery by email
+    |--------------------------------------------------------------------------
+    |
+    | Off until an operator turns it on AND a real mailer is configured. With MAIL_MAILER=log the reset link would be
+    | written to the application log, so in production recovery is reported unavailable in that case rather than
+    | leaking a token (see App\Support\PasswordRecovery).
+    |
+    */
+
+    'recovery' => [
+        'enabled' => (bool) env('PASSWORD_RECOVERY_ENABLED', false),
+        // Where the single-page app lives. The emailed link points here, with the token in the URL fragment.
+        'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+        // Silent per-account cap on reset emails, so the endpoint cannot be used to mail-bomb one person.
+        'emails_per_hour' => 3,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Password Confirmation Timeout
     |--------------------------------------------------------------------------
     |
