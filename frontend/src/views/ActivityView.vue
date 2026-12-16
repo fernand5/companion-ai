@@ -8,6 +8,7 @@ import ActivityQuickLogForm from '@/components/ActivityQuickLogForm.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import WeightLogForm from '@/components/WeightLogForm.vue'
 import RemovedWorkouts from '@/components/RemovedWorkouts.vue'
+import { useAuthStore } from '@/stores/auth'
 import UnlistedWorkouts from '@/components/UnlistedWorkouts.vue'
 import WorkoutLogForm from '@/components/WorkoutLogForm.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
@@ -15,6 +16,7 @@ import { useActivityStore } from '@/stores/activity'
 
 const { t } = useI18n()
 const activityStore = useActivityStore()
+const auth = useAuthStore()
 
 onMounted(() => {
   activityStore.load()
@@ -42,6 +44,15 @@ const timeline = computed(() =>
         <WeightLogForm @logged="activityStore.load()" />
       </div>
     </div>
+
+    <p
+      v-if="auth.user?.features.voiding === false"
+      class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+      role="note"
+      data-testid="removal-unavailable"
+    >
+      {{ t('account.account.removalUnavailable') }}
+    </p>
 
     <UnlistedWorkouts />
 

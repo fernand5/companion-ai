@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ConfirmAction from '@/components/ConfirmAction.vue'
 import WorkoutSessionSummary from '@/components/WorkoutSessionSummary.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useActivityStore } from '@/stores/activity'
+import { useAuthStore } from '@/stores/auth'
 import type { ActivityLog, WorkoutSession } from '@/types'
 import { errorRef } from '@/utils/errors'
 import { activityIcon, activityLabel, activitySummary, formatDate } from '@/utils/format'
@@ -50,7 +51,10 @@ async function run(change: () => Promise<void>) {
   }
 }
 
+const auth = useAuthStore()
 const remove = () => run(() => store.remove(props.log.id))
+// This deployment has removal switched off: say so up front instead of failing at the confirmation.
+const removalUnavailable = computed(() => auth.user?.features.voiding === false)
 const correct = () => run(() => store.correctWeight(props.log.id, Number(weight.value), date.value))
 </script>
 
@@ -79,8 +83,10 @@ const correct = () => run(() => store.correctWeight(props.log.id, Number(weight.
         <button
           type="button"
           data-test="remove"
-          class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:text-red-600"
+          class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-500 hover:text-red-600 disabled:opacity-40 disabled:hover:text-slate-500"
           :aria-label="t('a11y.deleteActivityLog')"
+          :disabled="removalUnavailable"
+          :title="removalUnavailable ? t('account.account.removalUnavailable') : undefined"
           @click="mode = 'removing'"
         >
           <FontAwesomeIcon :icon="icons.action.delete" :class="ICON_SIZE.sm" />

@@ -21,5 +21,13 @@ export const errors: Errors = {
   chatLoad: 'No pudimos cargar tu conversación con el coach.',
   progressionLoad: 'No pudimos cargar tus recomendaciones de progresión.',
   progressionApply: 'No pudimos aplicar esa recomendación. Inténtalo de nuevo.',
+  forgotFailed: 'No se pudo enviar el enlace. Inténtalo de nuevo.',
+  resetFailed: 'No se pudo cambiar tu contraseña. Inténtalo de nuevo.',
+  legalLoad: 'No se pudo cargar ese aviso.',
+  consentSave: 'No se pudo guardar tu aceptación. Inténtalo de nuevo.',
+  ageConfirm: 'No se pudo confirmar. Inténtalo de nuevo.',
+  deleteFailed: 'No se pudo eliminar la cuenta. No se borró nada.',
+  onboardingSave: 'No se pudo guardar. Inténtalo de nuevo.',
+  reconnect: 'No se pudo comprobar tu sesión.',
   progressionKeep: 'No pudimos guardar eso. Inténtalo de nuevo.',
 }

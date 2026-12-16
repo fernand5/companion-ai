@@ -23,6 +23,14 @@ export const errors = {
   chatLoad: "Couldn't load your coach conversation.",
   progressionLoad: "Couldn't load your progression recommendations.",
   progressionApply: "Couldn't apply that recommendation — please try again.",
+  forgotFailed: "Couldn't send the reset link. Please try again.",
+  resetFailed: "Couldn't change your password. Please try again.",
+  legalLoad: "Couldn't load that notice.",
+  consentSave: "Couldn't save your acceptance. Please try again.",
+  ageConfirm: "Couldn't confirm that. Please try again.",
+  deleteFailed: "Couldn't delete the account. Nothing was deleted.",
+  onboardingSave: "Couldn't save that. Please try again.",
+  reconnect: "Couldn't check your session.",
   progressionKeep: "Couldn't save that — please try again.",
 }
 

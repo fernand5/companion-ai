@@ -7,7 +7,57 @@ export interface User {
   timezone: string | null
   /** The language the user reads the app in, saved on their account. Changes wording only. */
   locale: AppLocale
+  /** Whether the AI coach is open to this account and, if not, why. Informational: the server enforces it. */
+  ai_access: { allowed: boolean; reason: AiAccessReason }
+  /** True only for an account with no age standing when the operator lets existing accounts confirm for themselves. */
+  age_confirmation_available: boolean
+  /** Notices whose current version this account has not accepted yet. */
+  pending_documents: LegalDocumentKey[]
+  onboarding: { status: OnboardingStatus; step: number }
+  /** What this deployment allows right now, so a screen can say so instead of failing at the click. */
+  features: { voiding: boolean; account_deletion: boolean }
 }
+
+export type AiAccessReason = 'allowed' | 'age_unconfirmed' | 'restricted' | 'profile_under_18' | 'notice_not_accepted'
+export type OnboardingStatus = 'pending' | 'in_progress' | 'completed' | 'skipped'
+export type LegalDocumentKey = 'terms' | 'privacy' | 'ai_notice'
+
+export interface LegalDocumentInfo {
+  document: LegalDocumentKey
+  version: string
+  draft: boolean
+  required_at_registration: boolean
+}
+
+export interface LegalDocumentText {
+  document: LegalDocumentKey
+  version: string
+  draft: boolean
+  locale: AppLocale
+  text: string
+}
+
+export interface ConsentSummary {
+  current: { document: LegalDocumentKey; version: string; draft: boolean; accepted_at: string | null }[]
+  history: { document: LegalDocumentKey; version: string; accepted_at: string }[]
+  pending: LegalDocumentKey[]
+}
+
+/** The fixed choices the setup collects (the server accepts only these). */
+export type LimitationCode =
+  | 'none'
+  | 'prefer_not_to_say'
+  | 'back'
+  | 'neck'
+  | 'shoulder'
+  | 'elbow_wrist'
+  | 'hip'
+  | 'knee'
+  | 'ankle_foot'
+  | 'heart_or_blood_pressure'
+  | 'pregnancy_or_postpartum'
+  | 'other'
+export type ActivityCode = 'strength' | 'walking' | 'running' | 'cycling' | 'swimming' | 'sport' | 'mobility' | 'hiit'
 
 /** How the AI coach sounds. A voice only: it never changes training rules or what the coach may do. */
 export type CoachStyle = 'supportive' | 'balanced' | 'intense'
@@ -32,6 +82,9 @@ export interface FitnessProfile {
   equipment: string[]
   preferred_training_days: number[]
   preferred_training_duration_minutes: number | null
+  /** null = not answered yet (setup requires an answer; "none" and "prefer not to say" are answers). */
+  limitations?: LimitationCode[] | null
+  preferred_activities?: ActivityCode[]
   coach_style: CoachStyle
   response_detail: ResponseDetail
   updated_at: string | null
@@ -184,7 +237,16 @@ export interface DashboardData {
   }>
   progress: ProgressSummary
   coach_recommendation: string | null
-  coach_recommendation_unavailable_reason: 'not_configured' | 'rate_limited' | 'unavailable' | null
+  coach_recommendation_unavailable_reason:
+    | 'not_configured'
+    | 'rate_limited'
+    | 'unavailable'
+    | 'onboarding_pending'
+    | 'account_age_unconfirmed'
+    | 'account_restricted'
+    | 'account_profile_under_18'
+    | 'account_notice_not_accepted'
+    | null
 }
 
 export interface ProgressData {

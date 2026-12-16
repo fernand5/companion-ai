@@ -3,8 +3,10 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AiAccessNotice from '@/components/AiAccessNotice.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import RecoveryCheckinForm from '@/components/RecoveryCheckinForm.vue'
+import SetupBanner from '@/components/SetupBanner.vue'
 import StatCard from '@/components/StatCard.vue'
 import TodaysPlanCard from '@/components/TodaysPlanCard.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
@@ -38,6 +40,13 @@ const recommendationUnavailableMessage = computed(() => {
       return t('dashboard.unavailable.rate_limited')
     case 'unavailable':
       return t('dashboard.unavailable.unavailable')
+    case 'onboarding_pending':
+      return t('dashboard.unavailable.onboarding_pending')
+    case 'account_age_unconfirmed':
+    case 'account_restricted':
+    case 'account_profile_under_18':
+    case 'account_notice_not_accepted':
+      return t('dashboard.unavailable.account_blocked')
     case 'not_configured':
     default:
       return t('dashboard.unavailable.not_configured')
@@ -47,6 +56,9 @@ const recommendationUnavailableMessage = computed(() => {
 
 <template>
   <div class="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <SetupBanner />
+    <AiAccessNotice />
+
     <div v-if="store.loading" class="flex items-center justify-center gap-2 py-12 text-center text-slate-400">
       <FontAwesomeIcon :icon="icons.loading" :class="ICON_SIZE.md" spin />
       {{ t('dashboard.loading') }}

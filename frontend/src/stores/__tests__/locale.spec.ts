@@ -6,6 +6,7 @@ import * as authService from '@/services/auth'
 import { useAuthStore } from '@/stores/auth'
 import { useLocaleStore } from '@/stores/locale'
 import type { User } from '@/types'
+import { makeUser } from '@/test/fixtures'
 
 vi.mock('@/services/auth', () => ({
   register: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock('@/services/auth', () => ({
   updateLocale: vi.fn(),
 }))
 
-const user = (locale: User['locale'] = 'en'): User => ({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: 'America/Bogota', locale })
+const user = (locale: User['locale'] = 'en'): User => makeUser({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: 'America/Bogota', locale })
 
 describe('locale store', () => {
   beforeEach(() => {

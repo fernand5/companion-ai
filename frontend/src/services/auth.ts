@@ -31,6 +31,10 @@ export function register(payload: {
   password: string
   password_confirmation: string
   locale?: AppLocale
+  adult_confirmation: boolean
+  birth_year: number
+  /** {document: version} of every notice shown, so what was accepted is what was current. */
+  accepted_documents: Record<string, string>
 }) {
   return api
     .post<AuthResponse>('/auth/register', { ...payload, timezone: detectTimezone() })
@@ -52,6 +56,27 @@ export function updateLocale(locale: AppLocale) {
   return api.put<User>('/me/locale', { locale }).then((r) => r.data)
 }
 
+/** How long to wait for the session check. A cold server can take most of a minute to wake; beyond this it is "unreachable". */
+export const SESSION_CHECK_TIMEOUT_MS = 25_000
+
 export function me() {
-  return api.get<User>('/me').then((r) => r.data)
+  return api.get<User>('/me', { timeout: SESSION_CHECK_TIMEOUT_MS }).then((r) => r.data)
+}
+
+/** The answer is the same whether or not the account exists; only "not available" differs. */
+export function forgotPassword(email: string) {
+  return api.post<{ message: string }>('/auth/forgot-password', { email }).then((r) => r.data)
+}
+
+export function resetPassword(payload: { email: string; token: string; password: string; password_confirmation: string }) {
+  return api.post<{ message: string }>('/auth/reset-password', payload).then((r) => r.data)
+}
+
+/** Only an account with no age standing, and only when the operator allows it. */
+export function confirmAge(payload: { adult_confirmation: boolean; birth_year: number }) {
+  return api.post<User>('/me/age-confirmation', payload).then((r) => r.data)
+}
+
+export function deleteAccount(payload: { password: string; confirm: boolean }) {
+  return api.delete<{ message: string }>('/me', { data: payload }).then((r) => r.data)
 }

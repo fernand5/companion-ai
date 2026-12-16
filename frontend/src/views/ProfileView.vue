@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { onMounted, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AccountSection from '@/components/AccountSection.vue'
 import CoachingStyleSettings from '@/components/CoachingStyleSettings.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import LanguageSelector from '@/components/LanguageSelector.vue'
@@ -181,5 +182,7 @@ async function submit() {
     <CoachingStyleSettings v-if="!store.loading && !store.error" />
 
     <ScheduleEditor v-if="!store.loading && !store.error" />
+
+    <AccountSection />
   </div>
 </template>

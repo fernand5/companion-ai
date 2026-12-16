@@ -5,6 +5,7 @@ import { applyLocale, currentLocale } from '@/i18n'
 import * as authService from '@/services/auth'
 import { useAuthStore } from '@/stores/auth'
 import type { User } from '@/types'
+import { adultRegistration, makeUser } from '@/test/fixtures'
 
 vi.mock('@/services/auth', () => ({
   register: vi.fn(),
@@ -14,7 +15,7 @@ vi.mock('@/services/auth', () => ({
   updateLocale: vi.fn(),
 }))
 
-const account = (locale: User['locale']): User => ({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: null, locale })
+const account = (locale: User['locale']): User => makeUser({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: null, locale })
 
 describe('language on sign-in and sign-up', () => {
   beforeEach(() => {
@@ -47,7 +48,7 @@ describe('language on sign-in and sign-up', () => {
     applyLocale('es')
     vi.mocked(authService.register).mockResolvedValue({ user: account('es'), token: 't' })
 
-    await useAuthStore().register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123' })
+    await useAuthStore().register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123', ...adultRegistration })
 
     expect(authService.register).toHaveBeenCalledWith(expect.objectContaining({ locale: 'es' }))
     expect(currentLocale()).toBe('es')
@@ -56,7 +57,7 @@ describe('language on sign-in and sign-up', () => {
   it('registers in English when the visitor never chose', async () => {
     vi.mocked(authService.register).mockResolvedValue({ user: account('en'), token: 't' })
 
-    await useAuthStore().register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123' })
+    await useAuthStore().register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123', ...adultRegistration })
 
     expect(authService.register).toHaveBeenCalledWith(expect.objectContaining({ locale: 'en' }))
   })
