@@ -26,7 +26,7 @@ class BetaGates extends Command
 
         $gates['AI provider key is configured'] = (bool) config('ai.api_key');
         $gates['Password recovery can send real email'] = PasswordRecovery::available();
-        $gates['Account age self-confirmation is a deliberate choice (default off)'] = true;
+        $gates['Existing accounts cannot confirm their own age (OD-20)'] = ! config('ai.self_attestation_for_existing');
         $gates['Production APP_DEBUG is off'] = ! config('app.debug') || ! app()->isProduction();
 
         $open = 0;
