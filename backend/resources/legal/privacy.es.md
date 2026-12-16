@@ -23,10 +23,10 @@ Para gestionar tu cuenta, guardar tus registros, preparar tus planes, respondert
 - **Correo:** [OPERADOR: nombra el proveedor de correo cuando se elija; recibe tu dirección solo para enviar correos de restablecimiento de contraseña.]
 
 ## Cuánto tiempo la conservamos
-Hasta que elimines tu cuenta; después se borra del servicio activo. Las copias de seguridad cifradas pueden conservar una copia hasta que caduquen. [OPERADOR: indica el plazo de conservación de las copias.]
+Hasta que se elimine tu cuenta; después se borra del servicio activo. Las copias de seguridad cifradas pueden conservar una copia hasta que caduquen. [OPERADOR: indica el plazo de conservación de las copias.]
 
 ## Tus opciones
-Puedes cambiar tu perfil en cualquier momento, quitar entrenamientos y eliminar tu cuenta desde la pantalla Perfil. [OPERADOR: describe cómo pedir una copia de tus datos.]
+Puedes cambiar tu perfil en cualquier momento. Quitar registros y eliminar tu cuenta desde la pantalla Perfil están disponibles cuando el servicio los tiene activados; mientras tanto, pídelo al operador. [OPERADOR: describe cómo pedir una copia de tus datos.]
 
 ## Menores
 El servicio es para adultos de 18 años o más.

@@ -18,4 +18,4 @@ To write a reply, the app sends the AI service (Google Gemini) what you type in 
 Only people aged 18 or over. If you are younger, do not use it.
 
 ## Your choices
-You can keep using the app's logging and history without the AI coach, and you can delete your account (see the privacy notice).
+You can keep using the app's logging and history without the AI coach, and you can ask for your account to be deleted (see the privacy notice).

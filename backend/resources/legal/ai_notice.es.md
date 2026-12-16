@@ -18,4 +18,4 @@ Para redactar una respuesta, la aplicación envía al servicio de IA (Google Gem
 Solo personas de 18 años o más. Si eres menor, no lo uses.
 
 ## Tus opciones
-Puedes seguir usando el registro y el historial de la aplicación sin el coach de IA, y puedes eliminar tu cuenta (consulta el aviso de privacidad).
+Puedes seguir usando el registro y el historial de la aplicación sin el coach de IA, y puedes pedir que se elimine tu cuenta (consulta el aviso de privacidad).

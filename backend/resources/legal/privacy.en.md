@@ -23,10 +23,10 @@ To run your account, keep your records, build your plans, answer you in the AI c
 - **Email:** [OPERATOR: name the email provider once chosen; it receives your address only to send password reset emails.]
 
 ## How long we keep it
-Until you delete your account, then it is removed from the live service. Encrypted backups may keep a copy until they expire. [OPERATOR: state the backup retention period.]
+Until your account is deleted, then it is removed from the live service. Encrypted backups may keep a copy until they expire. [OPERATOR: state the backup retention period.]
 
 ## Your choices
-You can change your profile at any time, remove workouts, and delete your account from the Profile screen. [OPERATOR: describe how to ask for a copy of your data.]
+You can change your profile at any time. Removing records and deleting your account from the Profile screen are offered when the service has them switched on; until then, ask the operator. [OPERATOR: describe how to ask for a copy of your data.]
 
 ## Children
 The service is for adults aged 18 and over.

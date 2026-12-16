@@ -8,7 +8,7 @@
 4. **Tu cuenta.** Mantén privada tu contraseña. Eres responsable de lo que ocurra en tu cuenta. Avísanos si crees que otra persona la usó.
 5. **Uso aceptable.** No intentes romper, sobrecargar ni usar mal el servicio, acceder a datos de otras personas ni usarlo para algo ilícito.
 6. **Tu contenido.** Tus registros siguen siendo tuyos. Permites que el servicio los almacene y procese para prestártelo, como describe el aviso de privacidad.
-7. **Terminación.** Puedes eliminar tu cuenta cuando quieras. Podemos suspender cuentas que incumplan estos términos.
+7. **Terminación.** Puedes pedir que se elimine tu cuenta cuando quieras, o eliminarla desde Perfil si está activado. Podemos suspender cuentas que incumplan estos términos.
 8. **Sin garantías.** El servicio se ofrece tal cual, sin promesas sobre resultados o disponibilidad, en la medida que permita la ley.
 9. **Contacto.** [NOMBRE Y CORREO DE CONTACTO DEL OPERADOR.]
 10. **Cambios.** Si estos términos cambian, se te pedirá aceptar la nueva versión.
