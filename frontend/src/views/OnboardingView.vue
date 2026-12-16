@@ -122,6 +122,8 @@ async function finish() {
       missing.value = body.missing
       // Take the person to the first thing that is missing.
       step.value = body.missing.includes('limitations') && body.missing.length === 1 ? 2 : 0
+      // The list above says exactly what is missing; the server's general sentence would only repeat it.
+      return
     }
     failure.value = errorState(e, 'onboardingSave')
   } finally {

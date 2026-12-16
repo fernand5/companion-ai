@@ -118,6 +118,16 @@ class AgeAndAiGateTest extends TestCase
         $this->assertNoModelWasReached();
     }
 
+    public function test_a_blocked_account_is_told_so_even_when_no_provider_key_is_configured(): void
+    {
+        config(['ai.api_key' => null]);
+        $child = $this->accountOf('child');
+        $adult = $this->accountOf('adult');
+
+        $this->actingAs($child, 'sanctum')->getJson('/api/dashboard')->assertJsonPath('coach_recommendation_unavailable_reason', 'account_restricted');
+        $this->actingAs($adult, 'sanctum')->getJson('/api/dashboard')->assertJsonPath('coach_recommendation_unavailable_reason', 'not_configured');
+    }
+
     #[DataProvider('blockedAccounts')]
     public function test_weekly_planning_and_adaptation_are_refused(string $kind): void
     {
@@ -206,7 +216,7 @@ class AgeAndAiGateTest extends TestCase
         $conversation->messages()->create(['role' => 'user', 'content' => 'an old question']);
 
         $this->actingAs($child, 'sanctum')->getJson('/api/conversations')->assertOk();
-        $this->actingAs($child, 'sanctum')->getJson("/api/conversations/{$conversation->id}/messages")->assertOk()->assertJsonCount(1, 'data');
+        $this->actingAs($child, 'sanctum')->getJson("/api/conversations/{$conversation->id}/messages")->assertOk()->assertJsonCount(1);
         $this->actingAs($child, 'sanctum')->getJson('/api/workouts')->assertOk();
         $this->actingAs($child, 'sanctum')->postJson('/api/activity', ['type' => 'steps', 'metadata' => ['steps' => 4000]])->assertCreated();
         $this->actingAs($child, 'sanctum')->getJson('/api/me')->assertOk()
