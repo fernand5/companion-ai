@@ -183,6 +183,7 @@ return [
         'accepted_documents' => 'documentos aceptados',
         'accepted_documents.*' => 'documento aceptado',
         'documents' => 'documentos',
+        'confirm' => 'confirmación',
         'content' => 'mensaje',
         'input' => 'texto',
         'proposal' => 'propuesta',

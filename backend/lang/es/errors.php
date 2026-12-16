@@ -30,6 +30,13 @@ return [
         'stale' => 'Estos documentos cambiaron mientras los leías. Recarga la página y lee la nueva versión.',
     ],
 
+    'account' => [
+        'deletion_unavailable' => 'La eliminación de cuentas aún no está disponible. Contacta a la persona que administra este servicio.',
+        'deletion_restricted' => 'Esta cuenta no se puede eliminar desde aquí. Contacta a la persona que administra este servicio.',
+        'wrong_password' => 'Esa contraseña no es correcta.',
+        'deleted' => 'Tu cuenta y sus datos han sido eliminados.',
+    ],
+
     'recovery' => [
         'sent' => 'Si existe una cuenta con ese correo, te llegará un enlace para restablecerla. Funciona una sola vez y caduca en :minutes minutos.',
         'unavailable' => 'La recuperación de contraseña aún no está disponible. Contacta a la persona que administra este servicio.',

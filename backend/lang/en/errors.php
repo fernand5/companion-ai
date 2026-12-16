@@ -37,6 +37,13 @@ return [
         'stale' => 'These documents changed while you were reading. Reload the page and read the new version.',
     ],
 
+    'account' => [
+        'deletion_unavailable' => 'Account deletion is not available yet. Please contact the person who runs this service.',
+        'deletion_restricted' => 'This account cannot be deleted from here. Please contact the person who runs this service.',
+        'wrong_password' => 'That password is not correct.',
+        'deleted' => 'Your account and its data have been deleted.',
+    ],
+
     'recovery' => [
         'sent' => 'If an account exists for that email, a reset link is on its way. It works once and expires in :minutes minutes.',
         'unavailable' => 'Password recovery is not available yet. Please contact the person who runs this service.',

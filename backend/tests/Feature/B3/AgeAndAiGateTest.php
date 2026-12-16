@@ -208,7 +208,7 @@ class AgeAndAiGateTest extends TestCase
         $this->actingAs($child, 'sanctum')->getJson('/api/conversations')->assertOk();
         $this->actingAs($child, 'sanctum')->getJson("/api/conversations/{$conversation->id}/messages")->assertOk()->assertJsonCount(1, 'data');
         $this->actingAs($child, 'sanctum')->getJson('/api/workouts')->assertOk();
-        $this->actingAs($child, 'sanctum')->postJson('/api/activity', ['activity_type' => 'steps', 'steps' => 4000, 'logged_at' => now()->toDateString()])->assertCreated();
+        $this->actingAs($child, 'sanctum')->postJson('/api/activity', ['type' => 'steps', 'metadata' => ['steps' => 4000]])->assertCreated();
         $this->actingAs($child, 'sanctum')->getJson('/api/me')->assertOk()
             ->assertJsonPath('ai_access.allowed', false)
             ->assertJsonPath('ai_access.reason', 'restricted');

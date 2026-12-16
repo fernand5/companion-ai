@@ -104,6 +104,26 @@ final class ApiMessages
         };
     }
 
+    public static function deletionUnavailable(): string
+    {
+        return __('errors.account.deletion_unavailable');
+    }
+
+    public static function deletionRestricted(): string
+    {
+        return __('errors.account.deletion_restricted');
+    }
+
+    public static function wrongPassword(): string
+    {
+        return __('errors.account.wrong_password');
+    }
+
+    public static function accountDeleted(): string
+    {
+        return __('errors.account.deleted');
+    }
+
     public static function consentStale(): string
     {
         return __('errors.consent.stale');

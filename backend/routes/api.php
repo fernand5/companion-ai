@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AdherenceController;
 use App\Http\Controllers\Api\AgeConfirmationController;
@@ -38,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/consents', [ConsentController::class, 'index']);
     Route::post('/me/consents', [ConsentController::class, 'store'])->middleware('throttle:30,1');
     Route::post('/me/age-confirmation', [AgeConfirmationController::class, 'store'])->middleware('throttle:account-sensitive');
+    Route::delete('/me', [AccountController::class, 'destroy'])->middleware('throttle:account-sensitive');
     Route::put('/me/locale', [AuthController::class, 'updateLocale'])->middleware('throttle:30,1');
 
     Route::get('/profile', [ProfileController::class, 'show']);
