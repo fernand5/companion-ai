@@ -12,7 +12,7 @@ export const account = {
     retrying: 'Checking…',
     retryIn: 'Trying again in {seconds}s',
     signOut: 'Sign out on this device',
-    signOutNote: 'Signing out here removes this device\'s access. If the server cannot be reached, its copy is cleaned up when you next sign in.',
+    signOutNote: 'This device forgets your sign-in. If the server cannot be told, the sign-in stays valid there until you change your password.',
   },
   forgot: {
     pageTitle: 'Forgot password',
@@ -153,6 +153,7 @@ export const account = {
     done: 'All set. Your coach is ready.',
     editLater: 'You can change any of this later in Profile.',
     continueSetup: 'Continue setup',
+    reviewSetup: 'Review your setup',
   },
   account: {
     title: 'Account',

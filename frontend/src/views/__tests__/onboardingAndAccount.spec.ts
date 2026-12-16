@@ -28,6 +28,7 @@ const router = () =>
     routes: [
       { path: '/', name: 'dashboard', component: { template: '<div />' } },
       { path: '/register', name: 'register', component: { template: '<div />' } },
+      { path: '/login', name: 'login', component: { template: '<div />' } },
       { path: '/onboarding', name: 'onboarding', component: { template: '<div />' } },
       { path: '/legal/:document', name: 'legal', component: { template: '<div />' } },
     ],
@@ -41,6 +42,7 @@ const profile = (over: Partial<FitnessProfile> = {}): FitnessProfile => ({
 beforeEach(() => {
   setActivePinia(createPinia())
   localStorage.clear()
+  sessionStorage.clear()
   vi.clearAllMocks()
   vi.mocked(scheduleService.fetchSchedule).mockResolvedValue([])
   vi.mocked(profileService.updateProfile).mockImplementation(async (p) => profile(p as Partial<FitnessProfile>))
@@ -204,6 +206,8 @@ describe('account section', () => {
   it('needs the password, an understanding tick and a final confirmation, and sends exactly that', async () => {
     const wrapper = await mountAccount(makeUser({ features: { voiding: true, account_deletion: true } }))
     vi.mocked(authService.deleteAccount).mockResolvedValue({ message: 'deleted' })
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
 
     await wrapper.get('[data-testid="delete-start"]').trigger('click')
     expect(wrapper.get('[data-testid="delete-continue"]').attributes('disabled')).toBeDefined()
@@ -218,8 +222,11 @@ describe('account section', () => {
     await flushPromises()
 
     expect(authService.deleteAccount).toHaveBeenCalledWith({ password: 'my-password', confirm: true })
-    expect(wrapper.find('[data-testid="deleted"]').exists()).toBe(true)
     expect(localStorage.getItem('auth_token')).toBeNull()
+    // It leaves for the sign-in page with a full load, and tells that page what happened.
+    expect(window.sessionStorage.getItem('account_deleted')).toBe('1')
+    expect(assign).toHaveBeenCalledWith('/login')
+    vi.unstubAllGlobals()
   })
 
   it('keeps everything and shows the reason when the server refuses (wrong password)', async () => {
@@ -236,7 +243,7 @@ describe('account section', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('That password is not correct.')
-    expect(wrapper.find('[data-testid="deleted"]').exists()).toBe(false)
+    expect(window.sessionStorage.getItem('account_deleted')).toBeNull()
     expect(localStorage.getItem('auth_token')).toBe('saved')
   })
 

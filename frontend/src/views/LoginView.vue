@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useAuthStore } from '@/stores/auth'
+import { ACCOUNT_DELETED_FLAG } from '@/utils/flags'
 import { describeError, errorState, type ErrorState } from '@/utils/errors'
 
 const auth = useAuthStore()
@@ -20,6 +21,10 @@ const password = ref('')
 const failure = ref<ErrorState | null>(null)
 const error = computed(() => (failure.value ? describeError(failure.value) : null))
 const submitting = ref(false)
+
+// Read once: after an account deletion this page says what happened, then forgets it.
+const accountDeleted = ref(window.sessionStorage.getItem(ACCOUNT_DELETED_FLAG) === '1')
+window.sessionStorage.removeItem(ACCOUNT_DELETED_FLAG)
 
 async function handleSubmit() {
   failure.value = null
@@ -47,6 +52,10 @@ async function handleSubmit() {
     <div class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm">
       <h1 class="text-xl font-semibold text-slate-900">{{ t('auth.login.title') }}</h1>
       <p class="mt-1 text-sm text-slate-500">{{ t('auth.login.subtitle') }}</p>
+
+      <p v-if="accountDeleted" class="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-slate-700" role="status" data-testid="account-deleted">
+        {{ t('account.account.deleted') }}
+      </p>
 
       <form class="mt-6 space-y-4" @submit.prevent="handleSubmit">
         <div>

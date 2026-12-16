@@ -13,7 +13,7 @@ export const account: Account = {
     retrying: 'Comprobando…',
     retryIn: 'Reintentando en {seconds} s',
     signOut: 'Cerrar sesión en este dispositivo',
-    signOutNote: 'Al cerrar sesión aquí se quita el acceso de este dispositivo. Si no se puede contactar al servidor, su copia se limpia la próxima vez que inicies sesión.',
+    signOutNote: 'Este dispositivo olvida tu sesión. Si no se puede avisar al servidor, la sesión sigue siendo válida allí hasta que cambies tu contraseña.',
   },
   forgot: {
     pageTitle: 'Olvidé mi contraseña',
@@ -154,6 +154,7 @@ export const account: Account = {
     done: 'Todo listo. Tu coach está preparado.',
     editLater: 'Puedes cambiar todo esto más tarde en Perfil.',
     continueSetup: 'Continuar configuración',
+    reviewSetup: 'Revisar tu configuración',
   },
   account: {
     title: 'Cuenta',

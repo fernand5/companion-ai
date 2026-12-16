@@ -76,7 +76,7 @@ async function handleAnswer(answer: 'yes' | 'no') {
 
     <div class="mt-3 space-y-2 border-t border-slate-200 pt-3">
       <QuickActions v-if="!aiClosed" @pick="handleSend" />
-      <ChatInput :disabled="chat.sending || aiClosed" @send="handleSend" />
+      <ChatInput :disabled="chat.sending || aiClosed" :closed="aiClosed" @send="handleSend" />
     </div>
   </div>
 </template>
