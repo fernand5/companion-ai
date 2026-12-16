@@ -104,6 +104,16 @@ final class ApiMessages
         };
     }
 
+    public static function limitationsExclusive(): string
+    {
+        return __('errors.profile.limitations_exclusive');
+    }
+
+    public static function onboardingIncomplete(): string
+    {
+        return __('errors.profile.onboarding_incomplete');
+    }
+
     public static function deletionUnavailable(): string
     {
         return __('errors.account.deletion_unavailable');

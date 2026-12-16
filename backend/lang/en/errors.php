@@ -44,6 +44,11 @@ return [
         'deleted' => 'Your account and its data have been deleted.',
     ],
 
+    'profile' => [
+        'limitations_exclusive' => 'Choose either "none" or "prefer not to say", or list specific areas, not both.',
+        'onboarding_incomplete' => 'A few required answers are missing: your level, your main goal and the limitations question.',
+    ],
+
     'recovery' => [
         'sent' => 'If an account exists for that email, a reset link is on its way. It works once and expires in :minutes minutes.',
         'unavailable' => 'Password recovery is not available yet. Please contact the person who runs this service.',

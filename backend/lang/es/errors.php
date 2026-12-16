@@ -37,6 +37,11 @@ return [
         'deleted' => 'Tu cuenta y sus datos han sido eliminados.',
     ],
 
+    'profile' => [
+        'limitations_exclusive' => 'Elige "ninguna" o "prefiero no decirlo", o indica zonas concretas, pero no ambas cosas.',
+        'onboarding_incomplete' => 'Faltan algunas respuestas obligatorias: tu nivel, tu objetivo principal y la pregunta sobre limitaciones.',
+    ],
+
     'recovery' => [
         'sent' => 'Si existe una cuenta con ese correo, te llegará un enlace para restablecerla. Funciona una sola vez y caduca en :minutes minutos.',
         'unavailable' => 'La recuperación de contraseña aún no está disponible. Contacta a la persona que administra este servicio.',

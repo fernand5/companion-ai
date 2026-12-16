@@ -9,6 +9,7 @@ use App\Models\WorkoutPlan;
 use App\Services\Fitness\ActivityService;
 use App\Services\Fitness\AdherenceService;
 use App\Services\Fitness\PerformanceContext;
+use App\Services\Fitness\ProfileChoices;
 use App\Services\Fitness\RecoveryService;
 use App\Services\Fitness\ScheduleService;
 use App\Services\Fitness\WorkoutPlanService;
@@ -144,7 +145,7 @@ class FitnessContextBuilder
                 'secondary_goal' => $profile->secondary_goal,
                 'equipment' => $profile->equipment,
                 'preferred_training_duration_minutes' => $profile->preferred_training_duration_minutes,
-            ] : null,
+            ] + ProfileChoices::forPrompt($profile) : null,
             'recent_activity' => $recentActivity,
             'today_activity' => $todayActivity,
             'upcoming_schedule' => $upcomingSchedule,

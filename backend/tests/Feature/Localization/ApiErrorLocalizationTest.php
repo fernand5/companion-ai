@@ -127,7 +127,7 @@ class ApiErrorLocalizationTest extends TestCase
         $this->withHeaders(['X-App-Locale' => 'es'])->getJson('/api/does-not-exist')->assertStatus(404);
         $this->assertStringNotContainsString('No se encontró', $this->withHeaders(['X-App-Locale' => 'es'])->getJson('/api/does-not-exist')->getContent());
 
-        $wrongMethod = $this->withHeaders(['X-App-Locale' => 'es'])->deleteJson('/api/me');
+        $wrongMethod = $this->withHeaders(['X-App-Locale' => 'es'])->deleteJson('/api/auth/login');
         $wrongMethod->assertStatus(405);
         $this->assertStringNotContainsString('permitido', $wrongMethod->getContent());
     }

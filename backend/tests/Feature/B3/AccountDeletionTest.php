@@ -7,6 +7,7 @@ use App\Models\FitnessProfile;
 use App\Models\User;
 use App\Models\WorkoutPlan;
 use App\Models\WorkoutPlanExercise;
+use App\Models\WorkoutSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -40,7 +41,7 @@ class AccountDeletionTest extends TestCase
         $this->actingAs($user, 'sanctum')->postJson('/api/activity', ['type' => 'steps', 'metadata' => ['steps' => 5000]])->assertCreated();
         $this->actingAs($user, 'sanctum')->postJson('/api/recovery-checkins', ['checkin_date' => now()->toDateString(), 'energy' => 3, 'soreness' => 2, 'motivation' => 4, 'perceived_difficulty' => 3])->assertSuccessful();
         $this->actingAs($user, 'sanctum')->postJson('/api/weight', ['weight_kg' => 70])->assertSuccessful();
-        \App\Models\WorkoutSession::factory()->for($user)->create();
+        WorkoutSession::factory()->for($user)->create();
         $this->actingAs($user, 'sanctum')->postJson('/api/schedule', ['activity_type' => 'strength', 'day_of_week' => 1, 'start_time' => '07:00', 'expected_duration_minutes' => 45, 'intensity' => 'moderate'])->assertSuccessful();
         $user->fitnessMemories()->create(['content' => 'prefers mornings', 'category' => 'preference']);
         $user->createToken('second device');
@@ -113,7 +114,7 @@ class AccountDeletionTest extends TestCase
     public function test_voided_records_go_with_the_account(): void
     {
         $me = $this->member();
-        $session = \App\Models\WorkoutSession::factory()->for($me)->create();
+        $session = WorkoutSession::factory()->for($me)->create();
         DB::table('workout_sessions')->where('id', $session->id)->update(['voided_at' => now()]);
 
         $this->erase($me)->assertOk();

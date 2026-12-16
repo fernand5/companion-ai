@@ -230,7 +230,7 @@ class ApiContractMatrixTest extends TestCase
     public function test_a_wrong_method_is_a_405_in_both_languages_and_stays_english(): void
     {
         foreach (['en', 'es'] as $lang) {
-            $response = $this->withHeaders(['X-App-Locale' => $lang])->deleteJson('/api/me');
+            $response = $this->withHeaders(['X-App-Locale' => $lang])->deleteJson('/api/auth/login');
             $response->assertStatus(405);
             $this->assertSame(['message'], array_keys($response->json()));
             $this->assertStringContainsString('method is not supported', $response->json('message'));

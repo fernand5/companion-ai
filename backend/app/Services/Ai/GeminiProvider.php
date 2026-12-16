@@ -83,7 +83,9 @@ class GeminiProvider implements AiProvider
                 ->post($url, $payload);
         } catch (ConnectionException $e) {
             Log::warning('Gemini API request timed out or failed to connect', [
-                'error' => $e->getMessage(),
+                'event' => 'ai.provider_timeout',
+                // The class only: a transport message can echo a URL or a header.
+                'error' => $e::class,
             ]);
 
             throw new AiProviderException(
@@ -94,13 +96,16 @@ class GeminiProvider implements AiProvider
         }
 
         if ($response->failed()) {
+            // Status and the provider's error code only. The body can quote the request that caused it, and a request
+            // holds a person's messages and health records, which never belong in a log.
             Log::warning('Gemini API request failed', [
+                'event' => 'ai.provider_http_error',
                 'status' => $response->status(),
-                'body' => $response->json() ?? $response->body(),
+                'provider_status' => is_array($response->json('error')) ? $response->json('error.status') : null,
             ]);
 
             throw new AiProviderException(
-                'Gemini API request failed: '.$response->status().' '.$response->body(),
+                'Gemini API request failed: '.$response->status(),
                 statusCode: $response->status(),
             );
         }
@@ -111,8 +116,9 @@ class GeminiProvider implements AiProvider
         // unusable as no JSON at all.
         if (! is_array($body)) {
             Log::warning('Gemini API returned a non-JSON or empty body on a successful response', [
+                'event' => 'ai.provider_malformed',
                 'status' => $response->status(),
-                'body' => $response->body(),
+                'body_bytes' => strlen($response->body()),
             ]);
 
             throw new AiProviderException(
@@ -210,6 +216,7 @@ class GeminiProvider implements AiProvider
 
         if (! is_array($candidate)) {
             Log::warning('Gemini API returned no candidates', [
+                'event' => 'ai.provider_no_candidates',
                 'block_reason' => $body['promptFeedback']['blockReason'] ?? null,
             ]);
 

@@ -11,7 +11,9 @@ use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExerciseHistoryController;
 use App\Http\Controllers\Api\ExerciseImageController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\LegalController;
+use App\Http\Controllers\Api\OnboardingController;
 use App\Http\Controllers\Api\PasswordRecoveryController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProgressController;
@@ -27,6 +29,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+// For an uptime check: the database is reachable and the schema is migrated. Public, content-free.
+Route::get('/health', [HealthController::class, 'show'])->middleware('throttle:120,1');
+
 // The notices are readable before anyone signs up.
 Route::get('/legal', [LegalController::class, 'index'])->middleware('throttle:60,1');
 Route::get('/legal/{document}', [LegalController::class, 'show'])->middleware('throttle:60,1');
@@ -41,6 +46,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/me/age-confirmation', [AgeConfirmationController::class, 'store'])->middleware('throttle:account-sensitive');
     Route::delete('/me', [AccountController::class, 'destroy'])->middleware('throttle:account-sensitive');
     Route::put('/me/locale', [AuthController::class, 'updateLocale'])->middleware('throttle:30,1');
+
+    Route::post('/onboarding/progress', [OnboardingController::class, 'progress']);
+    Route::post('/onboarding/complete', [OnboardingController::class, 'complete']);
+    Route::post('/onboarding/skip', [OnboardingController::class, 'skip']);
 
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);

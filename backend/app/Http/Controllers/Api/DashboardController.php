@@ -29,7 +29,13 @@ class DashboardController extends Controller
         $recommendation = null;
         $recommendationUnavailableReason = config('ai.api_key') ? null : 'not_configured';
 
-        if (config('ai.api_key')) {
+        // A brand-new account that has neither answered the setup nor chosen to skip it gets no recommendation written
+        // from an empty profile: the page offers the setup instead.
+        $awaitingSetup = in_array($user->onboarding_status, ['pending', 'in_progress'], true) && blank($user->fitnessProfile?->fitness_level);
+
+        if ($awaitingSetup) {
+            $recommendationUnavailableReason = 'onboarding_pending';
+        } elseif (config('ai.api_key')) {
             try {
                 $recommendation = $this->coachService->dashboardRecommendation($user);
             } catch (AiProviderException $e) {
