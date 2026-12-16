@@ -10,6 +10,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Support\ApiMessages;
 use App\Support\AppLocale;
+use App\Support\OpsLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +39,16 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->string('email'))->first();
 
-        if (! $user || ! Hash::check($request->string('password'), $user->password)) {
+        // An unknown email is checked against a throwaway hash so it costs the same time as a wrong password:
+        // the response (and its timing) does not say whether the account exists.
+        $hash = $user?->password ?? self::dummyHash();
+
+        if (! Hash::check($request->string('password'), $hash) || ! $user) {
+            OpsLog::event('auth.login_failed', [
+                'account' => OpsLog::tag($request->string('email')->toString()),
+                'client' => OpsLog::clientTag($request),
+            ], 'warning');
+
             throw ValidationException::withMessages([
                 'email' => [ApiMessages::loginFailed()],
             ]);
@@ -83,5 +93,13 @@ class AuthController extends Controller
         $user->update(['locale' => $request->validated('locale')]);
 
         return new UserResource($user->refresh());
+    }
+
+    /** A valid bcrypt-style hash of nothing in particular, made once per process with the configured cost. */
+    private static function dummyHash(): string
+    {
+        static $hash = null;
+
+        return $hash ??= Hash::make(bin2hex(random_bytes(8)));
     }
 }
