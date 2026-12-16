@@ -55,6 +55,11 @@ return [
     // Lets the chat coach read the progression engine's calculated recommendation in order to
     // explain it (read-only; it applies nothing). Off by default: the tool has not been
     // evaluated against the real model, and the engine itself needs no flag.
+    // Whether an EXISTING account that has no age standing may confirm for itself that its owner is 18 or older.
+    // Off by default: the operator confirms adults by command (accounts:age-status) so that an account belonging to
+    // a child cannot simply tick the box. New accounts always confirm at registration. See B3 spec OD-20.
+    'self_attestation_for_existing' => (bool) env('AGE_SELF_ATTESTATION_ENABLED', false),
+
     'progression_tool_enabled' => (bool) env('AI_PROGRESSION_TOOL_ENABLED', false),
 
 ];

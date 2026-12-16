@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ExcludeVoided;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class ActivityLog extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new ExcludeVoided);
+    }
 
     public const TYPE_STEPS = 'steps';
 
@@ -33,6 +39,7 @@ class ActivityLog extends Model
         'notes',
         'metadata',
         'workout_session_id',
+        'client_request_id',
     ];
 
     protected function casts(): array
@@ -42,6 +49,7 @@ class ActivityLog extends Model
             'duration_minutes' => 'integer',
             'distance_km' => 'decimal:2',
             'metadata' => 'array',
+            'voided_at' => 'datetime',
         ];
     }
 

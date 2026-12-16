@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutPlan;
 use App\Models\WorkoutPlanExercise;
+use App\Models\WorkoutSession;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -111,6 +112,12 @@ class WorkoutPlanService
             if ($plan?->hasRecordedPerformance()) {
                 throw ValidationException::withMessages([
                     'planned_date' => 'This day already has recorded workout performance, so its plan can no longer be replaced.',
+                ]);
+            }
+
+            if ($plan && $plan->holdsSetAsideValues()) {
+                throw ValidationException::withMessages([
+                    'planned_date' => 'This day has sets you entered and then unticked. Log them or discard them before the plan is replaced.',
                 ]);
             }
 
@@ -308,6 +315,19 @@ class WorkoutPlanService
         return $plan->fresh(['exercises.exerciseImage', 'exercises.performance.performedSets']);
     }
 
+    /** The owner chose to throw away the values set aside by an untick. Repeatable. */
+    public function discardSetAsideValues(User $user, WorkoutPlanExercise $exercise): void
+    {
+        $plan = $this->assertOwnership($user, $exercise);
+
+        if ($exercise->draft_performance === null) {
+            return;
+        }
+
+        $exercise->forceFill(['draft_performance' => null])->save();
+        $plan->touch();
+    }
+
     /**
      * Explicit per-set entry: what the user really did, set by set.
      *
@@ -327,6 +347,8 @@ class WorkoutPlanService
 
         DB::transaction(function () use ($user, $plan, $exercise, $sets, $completed, $notes) {
             $this->performanceService->store($user, $plan, $exercise, $sets, WorkoutExercise::RECORDED_ENTERED);
+            // New numbers were entered on purpose: whatever was set aside is replaced by them.
+            $exercise->forceFill(['draft_performance' => null])->save();
 
             // Fewer completed sets than planned means the exercise was only partly done.
             $isComplete = $completed === count($sets)
@@ -360,6 +382,7 @@ class WorkoutPlanService
 
         if ($given !== []) {
             $this->performanceService->store($user, $plan, $exercise, $given, WorkoutExercise::RECORDED_ENTERED);
+            $exercise->forceFill(['draft_performance' => null])->save();
 
             return $this->actualSummary($given);
         }
@@ -369,6 +392,14 @@ class WorkoutPlanService
         // Re-tapping "done" must not overwrite numbers the user already entered.
         if ($existing && $existing->recorded_as === WorkoutExercise::RECORDED_ENTERED) {
             return [];
+        }
+
+        // Ticking again after an untick brings back what was entered, not the plan's target.
+        if ($draft = $exercise->draft_performance) {
+            $this->performanceService->store($user, $plan, $exercise, $draft['sets'], $draft['recorded_as']);
+            $exercise->forceFill(['draft_performance' => null])->save();
+
+            return $this->actualSummary($draft['sets']);
         }
 
         $assumed = $validated['status'] === WorkoutPlanExercise::STATUS_COMPLETED
@@ -414,6 +445,75 @@ class WorkoutPlanService
         abort_unless($plan && $plan->user_id === $user->id, 403);
 
         return $plan;
+    }
+
+    /**
+     * A workout behind this day was voided. An exercise that another valid workout still records keeps its
+     * state. When the day has no valid completion left, its done and partly done exercises go back to pending
+     * and the day is planned again; a deliberate skip stays a skip.
+     *
+     * @param  array<int, int>  $performedInVoided  plan exercise ids the voided workout recorded
+     */
+    public function reopenAfterVoid(User $user, WorkoutPlan $plan, array $performedInVoided): void
+    {
+        $exercises = $plan->exercises()->get();
+        $remaining = WorkoutExercise::whereIn('workout_plan_exercise_id', $exercises->pluck('id'))->get()->keyBy('workout_plan_exercise_id');
+        $done = [WorkoutPlanExercise::STATUS_COMPLETED, WorkoutPlanExercise::STATUS_PARTIAL];
+
+        foreach ($exercises as $exercise) {
+            $voidedOnly = ! $remaining->has($exercise->id)
+                && (in_array($exercise->id, $performedInVoided, true) || ($remaining->isEmpty() && in_array($exercise->status, $done, true)));
+
+            if ($voidedOnly && $exercise->status !== WorkoutPlanExercise::STATUS_SKIPPED) {
+                $exercise->update([
+                    'status' => WorkoutPlanExercise::STATUS_PENDING,
+                    'completed_at' => null,
+                    'actual_sets' => null,
+                    'actual_reps' => null,
+                    'actual_weight_kg' => null,
+                    'actual_duration_seconds' => null,
+                ]);
+            }
+        }
+
+        $plan->update(['workout_session_id' => $remaining->first()?->workout_session_id]);
+        $plan = $plan->fresh('exercises');
+
+        if ($plan->workout_session_id !== null) {
+            $this->recomputeStatus($user, $plan);
+
+            return;
+        }
+
+        $allSkipped = $plan->exercises->isNotEmpty()
+            && $plan->exercises->every(fn (WorkoutPlanExercise $e) => $e->status === WorkoutPlanExercise::STATUS_SKIPPED);
+
+        $plan->update(['status' => $allSkipped ? WorkoutPlan::STATUS_SKIPPED : WorkoutPlan::STATUS_PLANNED]);
+    }
+
+    /**
+     * A removed workout is being put back (after RecordCorrectionService checked nothing has moved on). Each
+     * exercise it recorded takes back what it said before the removal; without that memory, it follows from
+     * what was performed.
+     *
+     * @param  array<int|string, array<string, mixed>>  $before  plan exercise id => its state before the removal
+     * @param  \Illuminate\Support\Collection<int, WorkoutExercise>  $performed  keyed by plan exercise id
+     */
+    public function restoreDay(User $user, WorkoutPlan $plan, WorkoutSession $session, array $before, $performed): void
+    {
+        foreach ($plan->exercises()->get() as $exercise) {
+            if (! $performed->has($exercise->id)) {
+                continue;
+            }
+
+            $exercise->update($before[$exercise->id] ?? [
+                'status' => $performed[$exercise->id]->performedSets()->exists() ? WorkoutPlanExercise::STATUS_COMPLETED : WorkoutPlanExercise::STATUS_PARTIAL,
+                'completed_at' => $session->created_at,
+            ]);
+        }
+
+        $plan->update(['workout_session_id' => $session->id]);
+        $this->recomputeStatus($user, $plan->fresh('exercises'));
     }
 
     /**

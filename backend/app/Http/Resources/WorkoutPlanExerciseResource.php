@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Models\ExerciseImage;
+use App\Models\WorkoutPlanExercise;
+use App\Services\Fitness\PlanWeightWarnings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -42,8 +44,28 @@ class WorkoutPlanExerciseResource extends JsonResource
                     ])->values()
                     : [],
             ] : null,
+            // Sets entered and then unticked: shown so they can be logged or discarded, and counted nowhere.
+            'draft' => $this->draft_performance !== null ? ['sets' => $this->draft_performance['sets']] : null,
+            // 'evidence_removed' when an upcoming weight rests on records that are gone. The weight is not changed.
+            'load_warning' => $this->loadWarning($request),
             'image_url' => $image?->status === ExerciseImage::STATUS_READY ? $image->image_url : null,
             'image_status' => $image?->status,
         ];
+    }
+
+    private function loadWarning(Request $request): ?string
+    {
+        $user = $request->user();
+
+        if ($user === null || $this->planned_weight_kg === null || $this->status !== WorkoutPlanExercise::STATUS_PENDING) {
+            return null;
+        }
+
+        $warnings = app(PlanWeightWarnings::class);
+        // Worked out once per request, not once per exercise.
+        $ceilings = $request->attributes->get('removed_evidence') ?? $warnings->ceilings($user);
+        $request->attributes->set('removed_evidence', $ceilings);
+
+        return $ceilings === [] ? null : $warnings->for($user, $this->workoutPlan, $this->resource, $ceilings);
     }
 }

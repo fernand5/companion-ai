@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ExercisePerformanceEditor from '@/components/ExercisePerformanceEditor.vue'
+import ConfirmAction from '@/components/ConfirmAction.vue'
 import ExerciseDemo from '@/components/ExerciseDemo.vue'
 import WhyThisChangedCard from '@/components/WhyThisChangedCard.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
@@ -13,6 +14,7 @@ import { formatMeasure } from '@/i18n/format'
 import { useWorkoutPlanStore } from '@/stores/workoutPlan'
 import type { PlanExerciseStatus, WorkoutPlanExercise } from '@/types'
 import { formatPerformedSets } from '@/utils/format'
+import { errorRef } from '@/utils/errors'
 
 const store = useWorkoutPlanStore()
 const { t } = useI18n()
@@ -51,6 +53,27 @@ function performanceText(exercise: WorkoutPlanExercise): string {
 
 function setStatus(exercise: WorkoutPlanExercise, status: PlanExerciseStatus) {
   store.updateExerciseStatus(exercise.id, status)
+}
+
+const discarding = ref<number | null>(null)
+const discardBusy = ref(false)
+const discardFailure = errorRef()
+const discardError = discardFailure.message
+
+async function discard(exerciseId: number) {
+  if (discardBusy.value) return
+
+  discardBusy.value = true
+  discardFailure.clear()
+
+  try {
+    await store.discardDraft(exerciseId)
+    discarding.value = null
+  } catch (e: unknown) {
+    discardFailure.fail(e, 'activityChange')
+  } finally {
+    discardBusy.value = false
+  }
 }
 </script>
 
@@ -144,6 +167,26 @@ function setStatus(exercise: WorkoutPlanExercise, status: PlanExerciseStatus) {
               {{ t('enums.recordedAs.as_planned') }}
             </span>
           </p>
+          <p v-if="exercise.load_warning" role="alert" class="text-xs text-amber-800" data-testid="load-warning">
+            {{ t('todaysPlan.loadWarning') }}
+          </p>
+          <div v-if="exercise.draft" class="space-y-1 text-xs text-slate-500" data-testid="set-aside">
+            <p>{{ t('todaysPlan.setAside', { sets: formatPerformedSets(exercise.draft.sets.map((set, i) => ({ ...set, set_number: i + 1 }))) }) }}</p>
+            <ConfirmAction
+              v-if="discarding === exercise.id"
+              danger
+              :question="t('todaysPlan.discardQuestion')"
+              :confirm-label="t('todaysPlan.discard')"
+              :cancel-label="t('activity.remove.cancel')"
+              :busy="discardBusy"
+              @confirm="discard(exercise.id)"
+              @cancel="discarding = null"
+            />
+            <button v-show="discarding !== exercise.id" type="button" data-testid="discard" class="min-h-11 rounded-lg border border-slate-300 px-3 py-2" @click="discarding = exercise.id">
+              {{ t('todaysPlan.discard') }}
+            </button>
+            <p v-if="discardError" role="alert" class="text-red-600">{{ discardError }}</p>
+          </div>
           <button
             type="button"
             class="flex items-center gap-1 text-xs text-slate-400 hover:text-brand-600"

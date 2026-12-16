@@ -16,6 +16,8 @@ export const dashboard = {
   unavailable: {
     rate_limited: 'Your coach is at its request limit for now — check back in a bit, or ask directly on the Coach tab.',
     unavailable: 'Your coach is temporarily unavailable — try again shortly, or ask directly on the Coach tab.',
+    onboarding_pending: 'Finish the short setup and your coach will recommend a workout that fits you.',
+    account_blocked: 'The AI coach is off for this account.',
     not_configured: 'Set your AI_API_KEY to get a live recommendation, or ask your coach directly on the Coach tab.',
   },
 }

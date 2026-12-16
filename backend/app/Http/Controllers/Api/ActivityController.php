@@ -8,11 +8,15 @@ use App\Http\Requests\UpdateActivityLogRequest;
 use App\Http\Resources\ActivityLogResource;
 use App\Models\ActivityLog;
 use App\Services\Fitness\ActivityService;
+use App\Services\Fitness\RecordCorrectionService;
 use Illuminate\Http\Request;
 
 class ActivityController extends Controller
 {
-    public function __construct(private readonly ActivityService $activityService) {}
+    public function __construct(
+        private readonly ActivityService $activityService,
+        private readonly RecordCorrectionService $corrections,
+    ) {}
 
     public function index(Request $request)
     {
@@ -44,16 +48,13 @@ class ActivityController extends Controller
     {
         abort_unless($activity->user_id === $request->user()->id, 403);
 
-        $activity->update($request->validated());
-
-        return new ActivityLogResource($activity);
+        return new ActivityLogResource($this->corrections->update($request->user(), $activity, $request->validated()));
     }
 
-    public function destroy(Request $request, ActivityLog $activity)
+    /** Removes the entry by voiding it. The id is resolved by the service so that repeating the request succeeds. */
+    public function destroy(Request $request, int $activity)
     {
-        abort_unless($activity->user_id === $request->user()->id, 403);
-
-        $activity->delete();
+        $this->corrections->voidActivity($request->user(), $activity);
 
         return response()->json(null, 204);
     }

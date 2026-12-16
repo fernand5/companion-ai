@@ -8,6 +8,7 @@ export const auth = {
     submit: 'Log in',
     submitting: 'Logging in…',
     noAccount: 'No account?',
+    forgot: 'Forgot your password?',
     register: 'Register',
   },
   register: {

@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ChatBubble from '@/components/ChatBubble.vue'
+import AiAccessNotice from '@/components/AiAccessNotice.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import QuickActions from '@/components/QuickActions.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useAutoScroll } from '@/composables/useAutoScroll'
+import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
 
 const { t } = useI18n()
 const chat = useChatStore()
+const auth = useAuthStore()
+// The server refuses the AI for some accounts; the input is closed too, so nobody types into a coach that cannot answer.
+const aiClosed = computed(() => auth.user?.ai_access.allowed === false)
 const scrollContainer = ref<HTMLElement | null>(null)
 const { scrollToBottom } = useAutoScroll(scrollContainer)
 
@@ -38,6 +43,7 @@ async function handleAnswer(answer: 'yes' | 'no') {
 <template>
   <div class="mx-auto flex h-full max-w-2xl flex-col p-4 sm:p-6">
     <h1 class="mb-3 text-lg font-semibold text-slate-900">{{ t('coach.title') }}</h1>
+    <AiAccessNotice class="mb-3" />
 
     <div ref="scrollContainer" class="flex-1 space-y-3 overflow-y-auto pb-2">
       <p v-if="chat.loadingMessages" class="flex items-center justify-center gap-1.5 text-center text-sm text-slate-400">
@@ -69,8 +75,8 @@ async function handleAnswer(answer: 'yes' | 'no') {
     </div>
 
     <div class="mt-3 space-y-2 border-t border-slate-200 pt-3">
-      <QuickActions @pick="handleSend" />
-      <ChatInput :disabled="chat.sending" @send="handleSend" />
+      <QuickActions v-if="!aiClosed" @pick="handleSend" />
+      <ChatInput :disabled="chat.sending || aiClosed" :closed="aiClosed" @send="handleSend" />
     </div>
   </div>
 </template>

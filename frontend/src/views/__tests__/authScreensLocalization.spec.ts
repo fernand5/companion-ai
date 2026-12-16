@@ -9,6 +9,15 @@ import * as authService from '@/services/auth'
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
+import { completeSignUp, makeUser } from '@/test/fixtures'
+
+vi.mock('@/services/legal', () => ({
+  fetchLegalIndex: vi.fn(async () => [
+    { document: 'terms', version: 'v1', draft: true, required_at_registration: true },
+    { document: 'privacy', version: 'v1', draft: true, required_at_registration: true },
+    { document: 'ai_notice', version: 'v1', draft: true, required_at_registration: true },
+  ]),
+}))
 
 vi.mock('@/services/auth', () => ({ register: vi.fn(), login: vi.fn(), logout: vi.fn(), me: vi.fn(), updateLocale: vi.fn() }))
 
@@ -19,10 +28,12 @@ const router = () =>
       { path: '/', name: 'dashboard', component: { template: '<div />' } },
       { path: '/login', name: 'login', component: LoginView },
       { path: '/register', name: 'register', component: RegisterView },
+      { path: '/forgot-password', name: 'forgot-password', component: { template: '<div />' } },
+      { path: '/legal/:document', name: 'legal', component: { template: '<div />' } },
     ],
   })
 
-const account = (locale: 'en' | 'es') => ({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: null, locale })
+const account = (locale: 'en' | 'es') => makeUser({ id: 1, name: 'Ana', email: 'ana@example.com', timezone: null, locale })
 
 type Mounted = ReturnType<typeof mount>
 const label = (wrapper: Mounted, id: string) => wrapper.get(`label[for="${id}"]`).text()
@@ -44,7 +55,7 @@ describe('LoginView in both languages', () => {
     expect(label(wrapper, 'password')).toBe('Password')
     expect(submit(wrapper).text()).toBe('Log in')
     expect(wrapper.text()).toContain('No account?')
-    expect(wrapper.get('a').text()).toBe('Register')
+    expect(wrapper.get('a[href="/register"]').text()).toBe('Register')
   })
 
   it('reads in Spanish', () => {
@@ -57,7 +68,7 @@ describe('LoginView in both languages', () => {
     expect(label(wrapper, 'password')).toBe('Contraseña')
     expect(submit(wrapper).text()).toBe('Iniciar sesión')
     expect(wrapper.text()).toContain('¿No tienes una cuenta?')
-    expect(wrapper.get('a').text()).toBe('Regístrate')
+    expect(wrapper.get('a[href="/register"]').text()).toBe('Regístrate')
   })
 
   it('switches language on the screen without reloading or losing what was typed', async () => {
@@ -177,7 +188,7 @@ describe('RegisterView in both languages', () => {
     expect([label(wrapper, 'name'), label(wrapper, 'email'), label(wrapper, 'password'), label(wrapper, 'password_confirmation')]).toEqual(['Name', 'Email', 'Password', 'Confirm password'])
     expect(submit(wrapper).text()).toBe('Register')
     expect(wrapper.text()).toContain('Already have an account?')
-    expect(wrapper.get('a').text()).toBe('Log in')
+    expect(wrapper.get('a[href="/login"]').text()).toBe('Log in')
   })
 
   it('reads in Spanish', () => {
@@ -189,12 +200,14 @@ describe('RegisterView in both languages', () => {
     expect([label(wrapper, 'name'), label(wrapper, 'email'), label(wrapper, 'password'), label(wrapper, 'password_confirmation')]).toEqual(['Nombre', 'Correo electrónico', 'Contraseña', 'Confirmar contraseña'])
     expect(submit(wrapper).text()).toBe('Registrarse')
     expect(wrapper.text()).toContain('¿Ya tienes una cuenta?')
-    expect(wrapper.get('a').text()).toBe('Inicia sesión')
+    expect(wrapper.get('a[href="/login"]').text()).toBe('Inicia sesión')
   })
 
   it('words its fallback failure in the language on screen, and keeps the server\'s own message as it came', async () => {
     const wrapper = mount(RegisterView, { global: { plugins: [router()] } })
     vi.mocked(authService.register).mockRejectedValue(new Error('Network Error'))
+    await flushPromises()
+    await completeSignUp(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toBe('Could not create your account — check the fields and try again.')
@@ -245,6 +258,7 @@ describe('the guest language, the account language and login', () => {
     await wrapper.get('[data-testid="language-option-es"] input').setValue(true) // the guest chose Spanish
     vi.mocked(authService.login).mockResolvedValue({ user: account('en'), token: 't' }) // the account is English
 
+    await wrapper.get('#email').setValue('demo@example.com')
     await wrapper.get('#password').setValue('secret')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -260,6 +274,7 @@ describe('the guest language, the account language and login', () => {
     const wrapper = mount(LoginView, { global: { plugins: [router()] } })
     vi.mocked(authService.login).mockResolvedValue({ user: account('es'), token: 't' })
 
+    await wrapper.get('#email').setValue('demo@example.com')
     await wrapper.get('#password').setValue('secret')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -279,6 +294,8 @@ describe('the guest language, the account language and login', () => {
     await wrapper.get('#email').setValue('ana@example.com')
     await wrapper.get('#password').setValue('password123')
     await wrapper.get('#password_confirmation').setValue('password123')
+    await flushPromises()
+    await completeSignUp(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 

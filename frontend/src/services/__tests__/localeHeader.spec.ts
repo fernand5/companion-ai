@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { LOCALE_HEADER, applyLocale } from '@/i18n'
 import api from '@/services/api'
 import * as authService from '@/services/auth'
+import { adultRegistration } from '@/test/fixtures'
 
 /** Runs a request through the real interceptors and captures what would be sent. */
 async function capture(run: () => Promise<unknown>): Promise<InternalAxiosRequestConfig> {
@@ -44,7 +45,7 @@ describe('the language header', () => {
 
   it('sends the chosen language as a field only when registering', async () => {
     const config = await capture(() =>
-      authService.register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123', locale: 'es' }),
+      authService.register({ name: 'Ana', email: 'ana@example.com', password: 'secret123', password_confirmation: 'secret123', locale: 'es', ...adultRegistration }),
     )
 
     expect(JSON.parse(String(config.data))).toMatchObject({ locale: 'es' })

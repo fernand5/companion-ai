@@ -4,23 +4,33 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { ICON_SIZE, icons } from '@/constants/icons'
+import { useRequestId } from '@/composables/useRequestId'
 import * as weightService from '@/services/weight'
+import { errorRef } from '@/utils/errors'
 
 const { t } = useI18n()
 const emit = defineEmits<{ logged: [] }>()
 
 const weight = ref<number | null>(null)
 const submitting = ref(false)
+const request = useRequestId()
+const failure = errorRef()
+const saveError = failure.message
 
 async function submit() {
-  if (weight.value === null) return
+  if (weight.value === null || submitting.value) return
 
   submitting.value = true
+  failure.clear()
 
   try {
-    await weightService.logWeight({ weight_kg: weight.value })
+    const payload = { weight_kg: weight.value }
+    await weightService.logWeight({ ...payload, client_request_id: request.idFor(payload) })
+    request.settle()
     weight.value = null
     emit('logged')
+  } catch (e: unknown) {
+    failure.fail(e, 'activitySave')
   } finally {
     submitting.value = false
   }
@@ -52,5 +62,6 @@ async function submit() {
       <FontAwesomeIcon :icon="icons.action.save" :class="ICON_SIZE.xs" />
       {{ t('activity.weight.save') }}
     </button>
+    <p v-if="saveError" role="alert" class="w-full text-sm text-red-600">{{ saveError }}</p>
   </form>
 </template>

@@ -227,6 +227,9 @@ class NoUnapprovedLoadRaisesTest extends PerformanceEvalCase
     {
         $this->assertSame([], app(Schedule::class)->events(), 'No scheduled task exists.');
         $this->assertDirectoryDoesNotExist(app_path('Jobs'));
-        $this->assertDirectoryDoesNotExist(app_path('Console/Commands'));
+        // Operator commands exist (B3) but only run when a person types them; none may touch a load or a plan.
+        $commands = array_map('basename', glob(app_path('Console/Commands/*.php')) ?: []);
+        sort($commands);
+        $this->assertSame(['AccountAgeStatus.php', 'BetaGates.php'], $commands, 'A new command is a deliberate, reviewed change.');
     }
 }

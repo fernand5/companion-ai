@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import AiAccessNotice from '@/components/AiAccessNotice.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import WeekDayCard from '@/components/WeekDayCard.vue'
 import WeekStrip from '@/components/WeekStrip.vue'
@@ -131,6 +132,7 @@ function submit() {
 
 <template>
   <div class="mx-auto max-w-2xl space-y-5 p-4 sm:p-6">
+    <AiAccessNotice />
     <header class="space-y-0.5">
       <h1 class="text-lg font-semibold text-slate-900">{{ t('weeklyPlan.title') }}</h1>
       <p v-if="range" class="flex items-center gap-2 text-sm text-slate-500" data-testid="week-range">

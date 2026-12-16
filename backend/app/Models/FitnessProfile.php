@@ -24,6 +24,8 @@ class FitnessProfile extends Model
         'preferred_training_duration_minutes',
         'coach_style',
         'response_detail',
+        'limitations',
+        'preferred_activities',
     ];
 
     /** What a freshly created row holds before the user chooses (matches the column defaults). */
@@ -41,6 +43,8 @@ class FitnessProfile extends Model
             'equipment' => 'array',
             'preferred_training_days' => 'array',
             'preferred_training_duration_minutes' => 'integer',
+            'limitations' => 'array',
+            'preferred_activities' => 'array',
         ];
     }
 

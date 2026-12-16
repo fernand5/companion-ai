@@ -91,6 +91,8 @@ class LocalizationBoundaryGuardTest extends PerformanceEvalCase
         }
 
         $this->assertSame([
+            // Outgoing email wording (B3): a presentation class, worded in the account's saved language.
+            'Notifications/PasswordResetNotification.php',
             'Services/Ai/Notices/NoticeText.php',
             'Support/ApiErrorLocalizer.php',
             'Support/ApiMessages.php',

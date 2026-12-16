@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useAuthStore } from '@/stores/auth'
+import { ACCOUNT_DELETED_FLAG } from '@/utils/flags'
 import { describeError, errorState, type ErrorState } from '@/utils/errors'
 
 const auth = useAuthStore()
@@ -14,12 +15,16 @@ const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 
-const email = ref('demo@example.com')
+const email = ref('')
 const password = ref('')
 // Kept as the failure it is, so a fallback is re-worded when the language changes (a server message is shown as it came).
 const failure = ref<ErrorState | null>(null)
 const error = computed(() => (failure.value ? describeError(failure.value) : null))
 const submitting = ref(false)
+
+// Read once: after an account deletion this page says what happened, then forgets it.
+const accountDeleted = ref(window.sessionStorage.getItem(ACCOUNT_DELETED_FLAG) === '1')
+window.sessionStorage.removeItem(ACCOUNT_DELETED_FLAG)
 
 async function handleSubmit() {
   failure.value = null
@@ -48,6 +53,10 @@ async function handleSubmit() {
       <h1 class="text-xl font-semibold text-slate-900">{{ t('auth.login.title') }}</h1>
       <p class="mt-1 text-sm text-slate-500">{{ t('auth.login.subtitle') }}</p>
 
+      <p v-if="accountDeleted" class="mt-4 rounded-lg bg-brand-50 p-3 text-sm text-slate-700" role="status" data-testid="account-deleted">
+        {{ t('account.account.deleted') }}
+      </p>
+
       <form class="mt-6 space-y-4" @submit.prevent="handleSubmit">
         <div>
           <label class="block text-sm font-medium text-slate-700" for="email">{{ t('auth.login.email') }}</label>
@@ -56,6 +65,7 @@ async function handleSubmit() {
             v-model="email"
             type="email"
             required
+            autocomplete="username"
             class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
           />
         </div>
@@ -66,6 +76,7 @@ async function handleSubmit() {
             v-model="password"
             type="password"
             required
+            autocomplete="current-password"
             class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
           />
         </div>
@@ -78,12 +89,18 @@ async function handleSubmit() {
         <button
           type="submit"
           :disabled="submitting"
-          class="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
         >
           <FontAwesomeIcon v-if="submitting" :icon="icons.loading" :class="ICON_SIZE.sm" spin />
           {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
         </button>
       </form>
+
+      <p class="mt-3 text-center text-sm">
+        <RouterLink :to="{ name: 'forgot-password' }" class="inline-flex min-h-11 items-center font-medium text-brand-600" data-testid="forgot-link">
+          {{ t('auth.login.forgot') }}
+        </RouterLink>
+      </p>
 
       <div class="mt-6 border-t border-slate-100 pt-4">
         <LanguageSelector scope="guest" />

@@ -17,6 +17,31 @@ export const activity = {
     notes: 'Notes (optional)',
     submit: 'Log it',
   },
+  remove: {
+    question: 'Remove this? It will stop counting in your progress and with your coach. A planned day it completed goes back to pending.',
+    confirm: 'Remove',
+    cancel: 'Cancel',
+  },
+  removed: {
+    show: 'Show removed workouts',
+    hide: 'Hide removed workouts',
+    explain: 'Removed workouts count for nothing. Restoring one makes it count again.',
+    empty: 'No removed workouts.',
+    restore: 'Restore',
+    question: 'Restore this workout? It will count in your progress and with your coach again.',
+    sameDate: 'You already have a workout on this date. If you logged this one again, restoring it would count it twice.',
+  },
+  correct: {
+    weight: 'Weight (kg)',
+    date: 'Date',
+    save: 'Save correction',
+  },
+  unlisted: {
+    title: 'Workouts not shown in History',
+    explain: 'These still count in your progress and with your coach, usually because they were deleted before deleting removed them completely. Nothing changes until you choose.',
+    keep: 'Keep in History',
+    remove: 'Remove',
+  },
   weight: {
     label: 'Update weight (kg)',
     save: 'Save',

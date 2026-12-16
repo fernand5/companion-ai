@@ -6,7 +6,8 @@ import { useI18n } from 'vue-i18n'
 import { ICON_SIZE, icons } from '@/constants/icons'
 
 const { t } = useI18n()
-const props = defineProps<{ disabled?: boolean }>()
+// `disabled`: nothing can be sent right now (a reply is on its way). `closed`: the coach is not open to this account.
+const props = defineProps<{ disabled?: boolean; closed?: boolean }>()
 const emit = defineEmits<{ send: [content: string] }>()
 
 const draft = ref('')
@@ -33,7 +34,8 @@ function handleKeydown(event: KeyboardEvent) {
       v-model="draft"
       rows="1"
       :placeholder="t('coach.placeholder')"
-      class="max-h-32 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+      :disabled="closed"
+      class="max-h-32 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100 disabled:opacity-60"
       @keydown="handleKeydown"
     />
     <button

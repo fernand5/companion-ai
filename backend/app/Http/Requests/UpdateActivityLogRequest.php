@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\ActivityLog;
+use App\Services\Fitness\ActivityMetadata;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +26,12 @@ class UpdateActivityLogRequest extends FormRequest
             ],
             'intensity' => ['nullable', 'string', 'in:low,moderate,high'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'metadata' => ['nullable', 'array'],
+            // For a workout entry the metadata is derived from the session and cannot be edited.
+            'metadata' => [Rule::prohibitedIf(fn () => $this->route('activity')?->workout_session_id !== null), 'nullable', 'array', ActivityMetadata::rule()],
+            // A corrected weight is held to the same bounds as a new one, in kilograms (the only unit recorded).
+            ...($this->route('activity')?->type === ActivityLog::TYPE_WEIGHT
+                ? ['metadata.weight_kg' => ['required_with:metadata', 'numeric', 'min:20', 'max:400']]
+                : []),
         ];
     }
 }

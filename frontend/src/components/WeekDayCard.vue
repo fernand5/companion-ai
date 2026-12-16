@@ -211,7 +211,10 @@ const explanation = computed(() => {
             <p class="font-medium break-words text-slate-900">{{ exercise.exercise_name }}</p>
             <dl class="mt-0.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
               <dt class="text-slate-400">{{ t('weeklyPlan.planned') }}</dt>
-              <dd class="break-words text-slate-700" data-testid="exercise-planned">{{ target(exercise) }}</dd>
+              <dd class="break-words text-slate-700" data-testid="exercise-planned">
+                {{ target(exercise) }}
+                <span v-if="exercise.load_warning" class="block text-amber-800" data-testid="load-warning">{{ t('todaysPlan.loadWarning') }}</span>
+              </dd>
               <dt class="text-slate-400">{{ t('weeklyPlan.recorded') }}</dt>
               <dd
                 class="break-words"

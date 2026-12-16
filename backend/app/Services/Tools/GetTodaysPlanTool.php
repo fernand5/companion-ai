@@ -4,6 +4,7 @@ namespace App\Services\Tools;
 
 use App\Models\User;
 use App\Models\WorkoutPlan;
+use App\Services\Fitness\PlanWeightWarnings;
 use App\Services\Fitness\WorkoutPlanService;
 
 class GetTodaysPlanTool implements AiTool
@@ -45,6 +46,10 @@ class GetTodaysPlanTool implements AiTool
 
     public static function present(WorkoutPlan $plan): array
     {
+        $warnings = app(PlanWeightWarnings::class);
+        $user = $plan->user;
+        $ceilings = $warnings->ceilings($user);
+
         return [
             'planned_date' => $plan->planned_date->toDateString(),
             'activity_type' => $plan->activity_type,
@@ -65,6 +70,9 @@ class GetTodaysPlanTool implements AiTool
                 'actual_sets' => $exercise->actual_sets,
                 'actual_reps' => $exercise->actual_reps,
                 'actual_weight_kg' => $exercise->actual_weight_kg !== null ? (float) $exercise->actual_weight_kg : null,
+                ...($warnings->for($user, $plan, $exercise, $ceilings) === null ? [] : [
+                    'planned_weight_note' => 'The record this weight came from was removed. Do not treat it as a baseline or repeat it; ask the user before using any weight here.',
+                ]),
             ])->all(),
         ];
     }

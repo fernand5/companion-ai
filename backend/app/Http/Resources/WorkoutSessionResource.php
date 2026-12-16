@@ -14,6 +14,8 @@ class WorkoutSessionResource extends JsonResource
             'logged_date' => $this->logged_date->toDateString(),
             'duration_minutes' => $this->duration_minutes,
             'notes' => $this->notes,
+            // Only in the removed list: ordinary reads never see a voided workout.
+            'voided_at' => $this->when($this->voided_at !== null, fn () => $this->voided_at->toIso8601String()),
             'exercises' => $this->whenLoaded('exercises', fn () => $this->exercises->map(fn ($e) => [
                 'id' => $e->id,
                 'exercise_name' => $e->exercise_name,

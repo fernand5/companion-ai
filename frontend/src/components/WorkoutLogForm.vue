@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useRequestId } from '@/composables/useRequestId'
 import { ICON_SIZE, icons } from '@/constants/icons'
 import { useActivityStore } from '@/stores/activity'
+import { errorRef } from '@/utils/errors'
 
 const { t } = useI18n()
 const activityStore = useActivityStore()
@@ -30,17 +32,37 @@ function removeExercise(index: number) {
   form.exercises.splice(index, 1)
 }
 
-async function submit() {
-  await activityStore.logWorkout({
-    duration_minutes: form.duration_minutes,
-    notes: form.notes || undefined,
-    exercises: form.exercises
-      .filter((e) => e.exercise_name.trim() !== '')
-      .map((e) => ({ ...e })),
-  })
+const saving = ref(false)
+const request = useRequestId()
+const failure = errorRef()
+const saveError = failure.message
 
-  form.notes = ''
-  form.exercises = [{ exercise_name: '', sets: undefined, reps: undefined, weight_kg: undefined }]
+async function submit() {
+  // A second click (or Enter) while the first is on its way must not save the workout twice.
+  if (saving.value) return
+
+  saving.value = true
+  failure.clear()
+
+  try {
+    const payload = {
+      duration_minutes: form.duration_minutes,
+      notes: form.notes || undefined,
+      exercises: form.exercises
+        .filter((e) => e.exercise_name.trim() !== '')
+        .map((e) => ({ ...e })),
+    }
+    await activityStore.logWorkout({ ...payload, client_request_id: request.idFor(payload) })
+    request.settle()
+
+    form.notes = ''
+    form.exercises = [{ exercise_name: '', sets: undefined, reps: undefined, weight_kg: undefined }]
+  } catch (e: unknown) {
+    // Nothing was confirmed, so what was typed stays for another try.
+    failure.fail(e, 'activitySave')
+  } finally {
+    saving.value = false
+  }
 }
 </script>
 
@@ -121,10 +143,12 @@ async function submit() {
 
     <button
       type="submit"
-      class="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+      :disabled="saving"
+      class="disabled:opacity-60 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
     >
       <FontAwesomeIcon :icon="icons.action.add" :class="ICON_SIZE.sm" />
       {{ t('activity.workout.submit') }}
     </button>
+    <p v-if="saveError" role="alert" class="text-sm text-red-600">{{ saveError }}</p>
   </form>
 </template>

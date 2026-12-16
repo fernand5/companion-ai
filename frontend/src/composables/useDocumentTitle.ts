@@ -6,6 +6,11 @@ import { useRoute } from 'vue-router'
 const PAGE_KEYS = {
   login: 'auth.login.pageTitle',
   register: 'auth.register.pageTitle',
+  'forgot-password': 'account.forgot.pageTitle',
+  'reset-password': 'account.reset.pageTitle',
+  legal: 'account.legal.pageTitle',
+  notices: 'account.notices.pageTitle',
+  onboarding: 'account.onboarding.pageTitle',
   dashboard: 'nav.items.dashboard',
   'weekly-plan': 'nav.items.weeklyPlan',
   coach: 'nav.items.coach',

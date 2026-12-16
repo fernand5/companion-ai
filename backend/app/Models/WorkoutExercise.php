@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ExerciseSlug;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +42,10 @@ class WorkoutExercise extends Model
 
     protected static function booted(): void
     {
+        // An exercise is only as real as its session: one that belongs to a voided workout is left out of
+        // every ordinary read, including the link from a plan exercise to what was performed.
+        static::addGlobalScope('activeSession', fn (Builder $query) => $query->whereHas('workoutSession'));
+
         static::saving(function (self $exercise) {
             if ($exercise->isDirty('exercise_name') || $exercise->exercise_slug === null) {
                 $exercise->exercise_slug = ExerciseSlug::from($exercise->exercise_name);

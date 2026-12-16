@@ -1,11 +1,13 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
+import { useRequestId } from '@/composables/useRequestId'
 import * as conversationService from '@/services/conversations'
 import type { Conversation, Message } from '@/types'
 import { errorRef } from '@/utils/errors'
 
 export const useChatStore = defineStore('chat', () => {
+  const request = useRequestId()
   const conversations = ref<Conversation[]>([])
   const activeConversation = ref<Conversation | null>(null)
   const messages = ref<Message[]>([])
@@ -126,7 +128,8 @@ export const useChatStore = defineStore('chat', () => {
       })
 
       try {
-        const assistantMessage = await conversationService.sendMessage(conversation.id, content)
+        const assistantMessage = await conversationService.sendMessage(conversation.id, content, request.idFor([conversation.id, content]))
+        request.settle()
 
         // Only render the reply in the conversation it belongs to.
         if (activeConversation.value?.id === conversation.id) {

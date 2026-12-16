@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\Tools\AddTrainingScheduleTool;
+use App\Services\Tools\CoachOperation;
 use App\Services\Tools\CreateWorkoutPlanTool;
 use App\Services\Tools\GetActivityForDateTool;
 use App\Services\Tools\GetActivityHistoryTool;
@@ -32,6 +33,9 @@ class ToolServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // One object shared by the chat turn and the logging tools it calls.
+        $this->app->singleton(CoachOperation::class);
+
         $this->app->singleton(ToolRegistry::class, function ($app) {
             return new ToolRegistry([
                 ...(config('ai.progression_tool_enabled') ? [$app->make(GetProgressionRecommendationTool::class)] : []),

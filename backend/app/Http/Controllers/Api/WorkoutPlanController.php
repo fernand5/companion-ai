@@ -75,4 +75,14 @@ class WorkoutPlanController extends Controller
 
         return new WorkoutPlanResource($updated);
     }
+
+    public function discardDraft(Request $request, WorkoutPlan $plan, WorkoutPlanExercise $exercise)
+    {
+        abort_unless($plan->user_id === $request->user()->id, 403);
+        abort_unless($exercise->workout_plan_id === $plan->id, 404);
+
+        $this->workoutPlanService->discardSetAsideValues($request->user(), $exercise);
+
+        return response()->json(null, 204);
+    }
 }

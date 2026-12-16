@@ -25,7 +25,7 @@ describe('translation catalogs', () => {
   })
 
   it('is organised by domain', () => {
-    expect(Object.keys(en)).toEqual(['language', 'common', 'nav', 'auth', 'profile', 'coaching', 'errors', 'a11y', 'enums', 'units', 'dashboard', 'todaysPlan', 'recovery', 'activity', 'weeklyPlan', 'progress', 'progression', 'coach'])
+    expect(Object.keys(en)).toEqual(['account', 'language', 'common', 'nav', 'auth', 'profile', 'coaching', 'errors', 'a11y', 'enums', 'units', 'dashboard', 'todaysPlan', 'recovery', 'activity', 'weeklyPlan', 'progress', 'progression', 'coach'])
     expect(Object.keys(es)).toEqual(Object.keys(en))
   })
 

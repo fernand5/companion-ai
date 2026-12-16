@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\Registration;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -12,12 +13,12 @@ class AuthTest extends TestCase
 
     public function test_user_can_register(): void
     {
-        $response = $this->postJson('/api/auth/register', [
+        $response = $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Alonso',
             'email' => 'alonso@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ]);
+        ]));
 
         $response->assertCreated()
             ->assertJsonPath('user.email', 'alonso@example.com')
@@ -36,38 +37,38 @@ class AuthTest extends TestCase
      */
     public function test_registration_captures_the_submitted_timezone(): void
     {
-        $this->postJson('/api/auth/register', [
+        $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Alonso',
             'email' => 'alonso@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'timezone' => 'America/Bogota',
-        ])->assertCreated();
+        ]))->assertCreated();
 
         $this->assertDatabaseHas('users', ['email' => 'alonso@example.com', 'timezone' => 'America/Bogota']);
     }
 
     public function test_registration_without_a_timezone_leaves_it_null(): void
     {
-        $this->postJson('/api/auth/register', [
+        $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Alonso',
             'email' => 'alonso@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertCreated();
+        ]))->assertCreated();
 
         $this->assertDatabaseHas('users', ['email' => 'alonso@example.com', 'timezone' => null]);
     }
 
     public function test_registration_rejects_an_invalid_timezone(): void
     {
-        $this->postJson('/api/auth/register', [
+        $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Alonso',
             'email' => 'alonso@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'timezone' => 'Not/A_Real_Zone',
-        ])->assertUnprocessable()->assertJsonValidationErrors('timezone');
+        ]))->assertUnprocessable()->assertJsonValidationErrors('timezone');
     }
 
     public function test_login_refreshes_the_users_timezone_so_travel_self_corrects(): void
@@ -97,12 +98,12 @@ class AuthTest extends TestCase
 
     public function test_registration_requires_matching_password_confirmation(): void
     {
-        $response = $this->postJson('/api/auth/register', [
+        $response = $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Alonso',
             'email' => 'alonso@example.com',
             'password' => 'password123',
             'password_confirmation' => 'nope',
-        ]);
+        ]));
 
         $response->assertUnprocessable()->assertJsonValidationErrors('password');
     }
@@ -179,19 +180,19 @@ class AuthTest extends TestCase
     public function test_repeated_registration_attempts_are_rate_limited(): void
     {
         for ($i = 0; $i < 5; $i++) {
-            $this->postJson('/api/auth/register', [
+            $this->postJson('/api/auth/register', Registration::with([
                 'name' => 'Spammer',
                 'email' => "spammer{$i}@example.com",
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
-            ])->assertCreated();
+            ]))->assertCreated();
         }
 
-        $this->postJson('/api/auth/register', [
+        $this->postJson('/api/auth/register', Registration::with([
             'name' => 'Spammer',
             'email' => 'spammer-overflow@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertStatus(429);
+        ]))->assertStatus(429);
     }
 }

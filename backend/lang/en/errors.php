@@ -24,6 +24,38 @@ return [
         'logged_out' => 'Logged out.',
     ],
 
+    'ai_access' => [
+        'age_unconfirmed' => 'The AI coach is off for this account until its owner is confirmed as 18 or older.',
+        'restricted' => 'The AI coach is not available for this account.',
+        'profile_under_18' => 'The AI coach is off because the age on this profile is under 18.',
+        'notice_not_accepted' => 'Read and accept the AI coach notice to use the AI coach.',
+    ],
+
+    'consent' => [
+        'documents_required' => 'Read and accept the current terms, privacy notice and AI coach notice to continue.',
+        'age_confirmation_unavailable' => 'This account cannot confirm its own age. Please contact the person who runs this service.',
+        'stale' => 'These documents changed while you were reading. Reload the page and read the new version.',
+    ],
+
+    'account' => [
+        'deletion_unavailable' => 'Account deletion is not available yet. Please contact the person who runs this service.',
+        'deletion_restricted' => 'This account cannot be deleted from here. Please contact the person who runs this service.',
+        'wrong_password' => 'That password is not correct.',
+        'deleted' => 'Your account and its data have been deleted.',
+    ],
+
+    'profile' => [
+        'limitations_exclusive' => 'Choose either "none" or "prefer not to say", or list specific areas, not both.',
+        'onboarding_incomplete' => 'A few required answers are missing: your level, your main goal and the limitations question.',
+    ],
+
+    'recovery' => [
+        'sent' => 'If an account exists for that email, a reset link is on its way. It works once and expires in :minutes minutes.',
+        'unavailable' => 'Password recovery is not available yet. Please contact the person who runs this service.',
+        'invalid_token' => 'This reset link is invalid or has expired. Request a new one.',
+        'reset_done' => 'Your password has been changed. Sign in with the new password.',
+    ],
+
     'coach' => [
         'busy' => 'Your coach is still working on your previous message — please wait for the reply first.',
     ],
@@ -42,6 +74,7 @@ return [
 
     'progression' => [
         'unavailable' => 'Progression suggestions are temporarily unavailable. Please try again later.',
+        'restricted' => 'Load suggestions are not available for this account.',
     ],
 
     'weekly_plan' => [
@@ -63,5 +96,11 @@ return [
         'date_in_future' => 'logged_date cannot be in the future: this records something that already happened. Upcoming sessions belong in the schedule or the plan.',
         'date_outside_range' => 'Date :date is outside the days that can be planned (:start to :end).',
         'date_outside_week' => 'Date :date is outside the current week (:start to :end).',
+        'invalid_steps' => 'Steps must be a whole number from 0 to 200,000.',
+        'restore_recorded_again' => 'The plan for :date has been recorded again since this workout was removed, so it was not restored.',
+        'restore_skipped_since' => 'An exercise on :date was skipped after this workout was removed. Reset it first, then restore.',
+        'plan_has_set_aside_values' => 'This day has sets you entered and then unticked. Log them or discard them before the plan is replaced.',
+        'voiding_unavailable' => 'Removing and restoring records is not available right now.',
+        'entry_already_removed' => 'That entry was already saved and has since been removed.',
     ],
 ];

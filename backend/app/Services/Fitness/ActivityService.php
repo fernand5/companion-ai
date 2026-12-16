@@ -81,7 +81,8 @@ class ActivityService
             'distance_km' => ['nullable', 'numeric', 'min:0', 'max:1000', 'prohibited_unless:type,'.ActivityLog::TYPE_TREADMILL.','.ActivityLog::TYPE_SPORT],
             'intensity' => 'nullable|string|in:low,moderate,high',
             'notes' => 'nullable|string|max:2000',
-            'metadata' => 'nullable|array',
+            'metadata' => ['nullable', 'array', ActivityMetadata::rule()],
+            'client_request_id' => 'nullable|uuid',
         ], [
             'logged_date.before_or_equal' => 'logged_date cannot be in the future: this records something that already happened. Upcoming sessions belong in the schedule or the plan.',
         ])->validate();
@@ -90,7 +91,8 @@ class ActivityService
             throw new InvalidArgumentException('Use WeightService to log weight, not ActivityService::log().');
         }
 
-        return $user->activityLogs()->create([
+        return RequestReplay::once($user, ActivityLog::class, $validated['client_request_id'] ?? null, fn () => $user->activityLogs()->create([
+            'client_request_id' => $validated['client_request_id'] ?? null,
             'type' => $validated['type'],
             'logged_date' => $validated['logged_date'] ?? $user->localToday(),
             'duration_minutes' => $validated['duration_minutes'] ?? null,
@@ -98,7 +100,7 @@ class ActivityService
             'intensity' => $validated['intensity'] ?? null,
             'notes' => $validated['notes'] ?? null,
             'metadata' => $validated['metadata'] ?? null,
-        ]);
+        ]));
     }
 
     /**

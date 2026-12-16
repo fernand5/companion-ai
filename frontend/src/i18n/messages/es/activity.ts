@@ -19,6 +19,31 @@ export const activity: Activity = {
     notes: 'Notas (opcional)',
     submit: 'Registrar',
   },
+  remove: {
+    question: '¿Quitarlo? Dejará de contar en tu progreso y para tu coach. Un día planificado que hayas completado con él volverá a estar pendiente.',
+    confirm: 'Quitar',
+    cancel: 'Cancelar',
+  },
+  removed: {
+    show: 'Ver entrenamientos quitados',
+    hide: 'Ocultar entrenamientos quitados',
+    explain: 'Los entrenamientos quitados no cuentan para nada. Si restauras uno, volverá a contar.',
+    empty: 'No hay entrenamientos quitados.',
+    restore: 'Restaurar',
+    question: '¿Restaurar este entrenamiento? Volverá a contar en tu progreso y para tu coach.',
+    sameDate: 'Ya tienes un entrenamiento en esta fecha. Si volviste a registrar este, al restaurarlo contaría dos veces.',
+  },
+  correct: {
+    weight: 'Peso (kg)',
+    date: 'Fecha',
+    save: 'Guardar corrección',
+  },
+  unlisted: {
+    title: 'Entrenamientos que no aparecen en el historial',
+    explain: 'Siguen contando en tu progreso y para tu coach, normalmente porque se eliminaron cuando eliminar no los quitaba del todo. Nada cambia hasta que tú elijas.',
+    keep: 'Mostrar en el historial',
+    remove: 'Quitar',
+  },
   weight: {
     label: 'Actualizar peso (kg)',
     save: 'Guardar',

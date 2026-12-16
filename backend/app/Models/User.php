@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\PasswordResetNotification;
 use App\Support\AppLocale;
 use Carbon\Carbon;
 use Database\Factories\UserFactory;
@@ -15,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'timezone', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'timezone', 'locale', 'onboarding_status', 'onboarding_step'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -59,6 +60,34 @@ class User extends Authenticatable
     public function appLocale(): AppLocale
     {
         return AppLocale::fromStored($this->locale);
+    }
+
+    /** The reset email is sent in the account's own language and points at the single-page app. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PasswordResetNotification($token));
+    }
+
+    public function ageStatus(): HasOne
+    {
+        return $this->hasOne(AccountAgeStatus::class);
+    }
+
+    /**
+     * An account the application must not push harder: restricted by the operator as a minor, or with a profile age
+     * under 18. Used where a deterministic feature (load progression) would otherwise treat a child as an adult; the
+     * AI coach has its own, stricter rule (AiEligibility).
+     */
+    public function isRestrictedForSafety(): bool
+    {
+        $age = $this->fitnessProfile?->age;
+
+        return ($this->ageStatus?->isRestricted() ?? false) || ($age !== null && $age < 18);
+    }
+
+    public function consents(): HasMany
+    {
+        return $this->hasMany(UserConsent::class);
     }
 
     public function fitnessProfile(): HasOne

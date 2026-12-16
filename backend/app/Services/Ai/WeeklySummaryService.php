@@ -26,6 +26,7 @@ class WeeklySummaryService
     public function __construct(
         private readonly AdherenceService $adherenceService,
         private readonly AiProvider $aiProvider,
+        private readonly AiEligibility $eligibility,
         private readonly SystemPromptBuilder $promptBuilder,
     ) {}
 
@@ -34,6 +35,8 @@ class WeeklySummaryService
 
     public function getForCurrentWeek(User $user): WeeklySummary
     {
+        $this->eligibility->authorize($user);
+
         $weekStart = $user->localNow()->startOfWeek()->toDateString();
         $locale = $user->appLocale();
 

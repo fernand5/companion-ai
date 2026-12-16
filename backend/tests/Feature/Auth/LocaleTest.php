@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Registration;
 use Tests\TestCase;
 
 /**
@@ -23,12 +24,12 @@ class LocaleTest extends TestCase
 
     private function register(array $extra = [], array $headers = [])
     {
-        return $this->withHeaders($headers)->postJson('/api/auth/register', array_merge([
+        return $this->withHeaders($headers)->postJson('/api/auth/register', Registration::with(array_merge([
             'name' => 'Ana',
             'email' => 'ana@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ], $extra));
+        ], $extra)));
     }
 
     // ---- defaults ---------------------------------------------------------------------------------

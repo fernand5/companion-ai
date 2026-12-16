@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
+import { requiredGate } from '@/utils/gates'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,6 +24,37 @@ const router = createRouter({
       name: 'register',
       component: () => import('@/views/RegisterView.vue'),
       meta: { guestOnly: true },
+    },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/ForgotPasswordView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      // The link in the email lands here with the token in the URL fragment. Open to anyone: it also has to work on a
+      // device that is signed in as somebody else.
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/ResetPasswordView.vue'),
+    },
+    {
+      // The notices are readable by anyone, signed in or not.
+      path: '/legal/:document(terms|privacy|ai_notice)',
+      name: 'legal',
+      component: () => import('@/views/LegalView.vue'),
+    },
+    {
+      path: '/notices',
+      name: 'notices',
+      component: () => import('@/views/NoticesView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/onboarding',
+      name: 'onboarding',
+      component: () => import('@/views/OnboardingView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/',
@@ -73,6 +105,12 @@ router.beforeEach((to) => {
   if (to.meta.guestOnly && auth.isAuthenticated) {
     return { name: 'dashboard' }
   }
+
+  // After a login or a registration the account is already loaded, so new notices and the guided setup are enforced
+  // here. After a page reload it is enforced once the session has been confirmed (see App.vue).
+  const gate = to.meta.requiresAuth ? requiredGate(auth.user, to.name) : null
+
+  if (gate) return { name: gate }
 
   return true
 })

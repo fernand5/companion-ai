@@ -69,7 +69,11 @@ class ExercisePerformanceService
         });
     }
 
-    /** The user took back a completion: remove that exercise's recorded performance. */
+    /**
+     * The user took back a completion: the exercise stops having recorded performance. Numbers the user entered are
+     * set aside on the plan exercise, where nothing calculates from them, so an accidental untick can be undone.
+     * A one-tap "done" only assumed the target, so there is nothing of the user's to keep.
+     */
     public function retract(WorkoutPlan $plan, WorkoutPlanExercise $planExercise): void
     {
         if (! $plan->workout_session_id) {
@@ -77,10 +81,26 @@ class ExercisePerformanceService
         }
 
         DB::transaction(function () use ($plan, $planExercise) {
-            WorkoutExercise::where('workout_session_id', $plan->workout_session_id)
+            $recorded = WorkoutExercise::where('workout_session_id', $plan->workout_session_id)
                 ->where('workout_plan_exercise_id', $planExercise->id)
-                ->get()
-                ->each->delete();
+                ->with('performedSets')
+                ->get();
+
+            $measured = $recorded->first(fn (WorkoutExercise $e) => $e->recorded_as !== WorkoutExercise::RECORDED_AS_PLANNED && $e->performedSets->isNotEmpty());
+
+            if ($measured !== null) {
+                $planExercise->forceFill(['draft_performance' => [
+                    'recorded_as' => $measured->recorded_as ?? WorkoutExercise::RECORDED_MIGRATED,
+                    'sets' => $measured->performedSets->map(fn ($set) => [
+                        'reps' => $set->reps,
+                        'weight_kg' => $set->weight_kg !== null ? (float) $set->weight_kg : null,
+                        'duration_seconds' => $set->duration_seconds,
+                        'completed' => (bool) $set->completed,
+                    ])->values()->all(),
+                ]])->save();
+            }
+
+            $recorded->each->delete();
 
             $this->dropSessionIfEmpty($plan);
         });

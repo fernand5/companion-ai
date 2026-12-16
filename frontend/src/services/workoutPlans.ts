@@ -39,3 +39,8 @@ export function recordExercisePerformance(
     .put<WorkoutPlan>(`/workout-plans/${planId}/exercises/${exerciseId}/performance`, payload)
     .then((r) => r.data)
 }
+
+/** Throws away sets that were entered and then unticked. */
+export function discardDraft(planId: number, exerciseId: number) {
+  return api.delete(`/workout-plans/${planId}/exercises/${exerciseId}/draft`)
+}

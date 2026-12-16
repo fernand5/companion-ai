@@ -10,6 +10,7 @@ export const auth: Auth = {
     submit: 'Iniciar sesión',
     submitting: 'Iniciando sesión…',
     noAccount: '¿No tienes una cuenta?',
+    forgot: '¿Olvidaste tu contraseña?',
     register: 'Regístrate',
   },
   register: {

@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\ExerciseImage;
 use App\Models\WorkoutPlan;
 use App\Models\WorkoutPlanExercise;
+use App\Services\Ai\AiEligibility;
 use App\Services\Fitness\ExerciseImageService;
 use App\Support\ApiMessages;
 use Illuminate\Http\Request;
 
 class ExerciseImageController extends Controller
 {
-    public function __construct(private readonly ExerciseImageService $imageService) {}
+    public function __construct(private readonly ExerciseImageService $imageService, private readonly AiEligibility $eligibility) {}
 
     /**
      * Idempotent "make sure this exercise has a demonstration image", also used
@@ -32,6 +33,9 @@ class ExerciseImageController extends Controller
                 'status' => 'unavailable',
             ], 422);
         }
+
+        // Generating an image calls the provider too.
+        $this->eligibility->authorize($request->user());
 
         $image = $this->imageService->request($exercise->exercise_slug, $exercise->exercise_name);
 

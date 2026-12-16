@@ -33,6 +33,7 @@ use App\Services\Ai\Notices\NoticeText;
 use App\Services\Ai\Notices\PlanClaims;
 use App\Services\Ai\Notices\ReplyText;
 use App\Services\Fitness\WeeklyPlanService;
+use App\Services\Tools\CoachOperation;
 use App\Support\AppLocale;
 use App\Support\ModelFacingLocale;
 use Carbon\CarbonImmutable;
@@ -67,6 +68,7 @@ class AiCoachService
 
     public function __construct(
         private readonly AiProvider $aiProvider,
+        private readonly AiEligibility $eligibility,
         private readonly GuardedToolExecutor $toolExecutor,
         private readonly PlanChangeIntentClassifier $intentClassifier,
         private readonly PendingProposalStore $proposals,
@@ -81,8 +83,11 @@ class AiCoachService
         private readonly WeekPlanReference $weekReference,
     ) {}
 
-    public function respond(User $user, Conversation $conversation, string $userMessage): Message
+    public function respond(User $user, Conversation $conversation, string $userMessage, ?string $clientRequestId = null): Message
     {
+        // Before anything is read for, or sent to, the provider: an account that may not use it gets nothing from it.
+        $this->eligibility->authorize($user);
+
         // The tool-calling loop can make several sequential Gemini calls (each
         // individually capped at 20s in GeminiProvider), which can cumulatively
         // exceed PHP's default script execution limit — that kills the request
@@ -97,6 +102,9 @@ class AiCoachService
             'role' => Message::ROLE_USER,
             'content' => $userMessage,
         ]);
+
+        $operation = app(CoachOperation::class);
+        $operation->begin($user, $conversation, $clientRequestId ?? "message:{$userMessageRecord->id}");
 
         try {
             return $this->generateReply($user, $conversation, $userMessage);
@@ -117,6 +125,8 @@ class AiCoachService
             $userMessageRecord->delete();
 
             throw $e;
+        } finally {
+            $operation->end();
         }
     }
 
@@ -1023,7 +1033,7 @@ class AiCoachService
     {
         $parts = [];
 
-        foreach ([$user->activityLogs(), $user->workoutPlans(), $user->recoveryCheckins(), $user->trainingSchedules(), $user->fitnessProfile()] as $relation) {
+        foreach ([$user->activityLogs(), $user->workoutSessions(), $user->workoutPlans(), $user->recoveryCheckins(), $user->trainingSchedules(), $user->fitnessProfile()] as $relation) {
             $row = $relation->toBase()->selectRaw('count(*) as c, max(updated_at) as m')->first();
             $parts[] = ($row->c ?? 0).'|'.($row->m ?? '');
         }
@@ -1043,6 +1053,9 @@ class AiCoachService
      */
     public function dashboardRecommendation(User $user): string
     {
+        // Also guards the cached copy: an account that may not use the AI is not served what it once produced.
+        $this->eligibility->authorize($user);
+
         // Keyed and expired against the user's own local calendar day, not
         // the server's UTC clock — otherwise a user behind UTC (most of the
         // Americas) would get a cache boundary hours before their actual

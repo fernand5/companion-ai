@@ -1,13 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AdherenceController;
+use App\Http\Controllers\Api\AgeConfirmationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CoachController;
+use App\Http\Controllers\Api\ConsentController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExerciseHistoryController;
 use App\Http\Controllers\Api\ExerciseImageController;
+use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\LegalController;
+use App\Http\Controllers\Api\OnboardingController;
+use App\Http\Controllers\Api\PasswordRecoveryController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\ProgressionController;
@@ -20,13 +27,29 @@ use App\Http\Controllers\Api\WorkoutPlanController;
 use App\Http\Middleware\EnsureApplicationKeyIsUsable;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+// For an uptime check: the database is reachable and the schema is migrated. Public, content-free.
+Route::get('/health', [HealthController::class, 'show'])->middleware('throttle:120,1');
+
+// The notices are readable before anyone signs up.
+Route::get('/legal', [LegalController::class, 'index'])->middleware('throttle:60,1');
+Route::get('/legal/{document}', [LegalController::class, 'show'])->middleware('throttle:60,1');
+Route::post('/auth/forgot-password', [PasswordRecoveryController::class, 'forgot'])->middleware('throttle:password-forgot');
+Route::post('/auth/reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:password-reset');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/me/consents', [ConsentController::class, 'index']);
+    Route::post('/me/consents', [ConsentController::class, 'store'])->middleware('throttle:30,1');
+    Route::post('/me/age-confirmation', [AgeConfirmationController::class, 'store'])->middleware('throttle:account-sensitive');
+    Route::delete('/me', [AccountController::class, 'destroy'])->middleware('throttle:account-sensitive');
     Route::put('/me/locale', [AuthController::class, 'updateLocale'])->middleware('throttle:30,1');
+
+    Route::post('/onboarding/progress', [OnboardingController::class, 'progress']);
+    Route::post('/onboarding/complete', [OnboardingController::class, 'complete']);
+    Route::post('/onboarding/skip', [OnboardingController::class, 'skip']);
 
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
@@ -40,10 +63,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/activity', [ActivityController::class, 'store']);
     Route::get('/activity/{activity}', [ActivityController::class, 'show']);
     Route::put('/activity/{activity}', [ActivityController::class, 'update']);
-    Route::delete('/activity/{activity}', [ActivityController::class, 'destroy']);
+    Route::delete('/activity/{activity}', [ActivityController::class, 'destroy'])->whereNumber('activity');
 
     Route::get('/workouts', [WorkoutController::class, 'index']);
     Route::post('/workouts', [WorkoutController::class, 'store']);
+    // Removing a workout voids it (kept, ignored everywhere). The review list holds workouts that still count
+    // but lost their History entry to the old delete; only the owner decides what happens to them.
+    Route::get('/workouts/unlisted', [WorkoutController::class, 'unlisted']);
+    Route::get('/workouts/removed', [WorkoutController::class, 'removed']);
+    Route::post('/workouts/{session}/restore', [WorkoutController::class, 'restore'])->whereNumber('session');
+    Route::post('/workouts/{session}/listing', [WorkoutController::class, 'listAgain'])->whereNumber('session');
+    Route::delete('/workouts/{session}', [WorkoutController::class, 'destroy'])->whereNumber('session');
 
     Route::get('/weight', [WeightController::class, 'index']);
     Route::post('/weight', [WeightController::class, 'store']);
@@ -52,6 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/workout-plans', [WorkoutPlanController::class, 'store']);
     Route::patch('/workout-plans/{plan}/exercises/{exercise}', [WorkoutPlanController::class, 'updateExercise']);
     Route::put('/workout-plans/{plan}/exercises/{exercise}/performance', [WorkoutPlanController::class, 'recordPerformance']);
+    Route::delete('/workout-plans/{plan}/exercises/{exercise}/draft', [WorkoutPlanController::class, 'discardDraft']);
     Route::get('/exercises/{exercise}/history', [ExerciseHistoryController::class, 'show']);
 
     // Calculated progression recommendations, and the user's explicit approval of one. Nothing here
