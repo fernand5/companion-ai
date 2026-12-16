@@ -9,6 +9,7 @@ use App\Services\Fitness\Progression\AdaptivePlanningService;
 use App\Services\Fitness\Progression\ProgressionApprovalException;
 use App\Services\Fitness\Progression\ProgressionApprovalService;
 use App\Services\Fitness\Progression\ProgressionUnavailableException;
+use App\Support\ApiMessages;
 use App\Support\ApplicationKey;
 use App\Support\ProgressionMessages;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,16 @@ class ProgressionController extends Controller
     public function index(Request $request): JsonResponse
     {
         try {
-            return response()->json(ProgressionMessages::present($this->planning->prepare($request->user())));
+            $payload = $this->planning->prepare($request->user());
+
+            // No load is ever suggested to a restricted account (same shape, nothing in it).
+            if ($request->user()->isRestrictedForSafety()) {
+                $payload['data'] = [];
+                $payload['sessions'] = [];
+                $payload['summary'] = array_map(fn () => 0, $payload['summary']);
+            }
+
+            return response()->json(ProgressionMessages::present($payload));
         } catch (ProgressionUnavailableException) {
             return $this->unavailable($request);
         }
@@ -37,6 +47,11 @@ class ProgressionController extends Controller
     /** Approve one sealed proposal the server issued. The only effect is the one load it describes. */
     public function approve(ProgressionProposalRequest $request): JsonResponse
     {
+        // A proposal sealed before the account was restricted must not apply afterwards.
+        if ($request->user()->isRestrictedForSafety()) {
+            return response()->json(['code' => 'progression_not_available', 'message' => ApiMessages::progressionRestricted()], 403);
+        }
+
         try {
             return response()->json($this->approvals->approve($request->user(), $request->validated('proposal')));
         } catch (ProgressionApprovalException $e) {

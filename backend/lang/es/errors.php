@@ -66,6 +66,7 @@ return [
 
     'progression' => [
         'unavailable' => 'Las sugerencias de progresión no están disponibles por el momento. Inténtalo de nuevo más tarde.',
+        'restricted' => 'Las sugerencias de carga no están disponibles para esta cuenta.',
     ],
 
     'weekly_plan' => [

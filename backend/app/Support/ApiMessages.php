@@ -77,6 +77,11 @@ final class ApiMessages
         return __('errors.progression.unavailable');
     }
 
+    public static function progressionRestricted(): string
+    {
+        return __('errors.progression.restricted');
+    }
+
     public static function weekAlreadyCovered(): string
     {
         return __('errors.weekly_plan.already_covered');

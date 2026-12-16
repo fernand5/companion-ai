@@ -73,6 +73,18 @@ class User extends Authenticatable
         return $this->hasOne(AccountAgeStatus::class);
     }
 
+    /**
+     * An account the application must not push harder: restricted by the operator as a minor, or with a profile age
+     * under 18. Used where a deterministic feature (load progression) would otherwise treat a child as an adult; the
+     * AI coach has its own, stricter rule (AiEligibility).
+     */
+    public function isRestrictedForSafety(): bool
+    {
+        $age = $this->fitnessProfile?->age;
+
+        return ($this->ageStatus?->isRestricted() ?? false) || ($age !== null && $age < 18);
+    }
+
     public function consents(): HasMany
     {
         return $this->hasMany(UserConsent::class);

@@ -74,6 +74,7 @@ return [
 
     'progression' => [
         'unavailable' => 'Progression suggestions are temporarily unavailable. Please try again later.',
+        'restricted' => 'Load suggestions are not available for this account.',
     ],
 
     'weekly_plan' => [
